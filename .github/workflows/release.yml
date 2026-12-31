@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: 2026-2027 ASPTechnologies Incorporation
+# SPDX-License-Identifier: MIT
+
+# Builds Rhythmo, publishes the web application's Docker image to ghcr.io/asptechinc/rhythmo and creates a
+# GitHub release when a version tag is pushed. Use tags such as v1.0.0 (or v1.1.0-beta.1).
+# The tag must point to a commit on the 'main' branch.
+#
+# e.g. git tag v1.0.0
+#      git push origin v1.0.0
+#
+# Actions from outside GitHub are pinned to a commit, because a tag can be moved to other code. Dependabot
+# updates them.
+name: Create Rhythmo release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag is on main branch
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/main"; then
+            echo "::error::Tag $GITHUB_REF_NAME does not point to a commit contained in main."
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Test and build CLI for each platform
+        working-directory: cli
+        run: |
+          set -euo pipefail
+          go vet ./...
+          go test ./...
+
+          mkdir -p ../dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            os="${target%/*}"
+            arch="${target#*/}"
+            ext=""
+            if [[ "$os" == "windows" ]]; then ext=".exe"; fi
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w -X github.com/ASPTechInc/Rhythmo/cli/config.Version=${GITHUB_REF_NAME#v}" \
+              -o "../dist/rhythmo-cli-${GITHUB_REF_NAME}-${os}-${arch}${ext}" .
+          done
+
+      - name: Test and build web application
+        working-directory: web
+        run: |
+          ./mvnw -B -ntp verify "-Drevision=${GITHUB_REF_NAME#v}"
+          cp target/rhythmo-web-*.jar "../dist/rhythmo-web-${GITHUB_REF_NAME}.jar"
+
+      - name: Collect third-party licences
+        run: ./scripts/third-party-notices.sh
+
+      - name: Add licence, Docker Compose files and checksums
+        run: |
+          cp LICENSE docker-compose.release.yaml scripts/init.sql dist/
+          cd dist
+          sha256sum -- * > SHA256SUMS
+
+      - name: Upload build artefacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: rhythmo-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  image:
+    name: Publish Docker image
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download build artefacts
+        uses: actions/download-artifact@v8
+        with:
+          name: rhythmo-dist
+          path: dist/
+
+      # The Dockerfile copies the .jar from its 'build' stage. Using the tested .jar in place of
+      # that stage means the image contains the same file as the release.
+      - name: Prepare web application
+        run: |
+          mkdir -p prebuilt/app/target
+          cp "dist/rhythmo-web-${GITHUB_REF_NAME}.jar" prebuilt/app/target/
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # v1.2.3 gives the tags 1.2.3, 1.2 and latest. Pre-releases only get their full version.
+      - name: Choose image tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/asptechinc/rhythmo
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=Rhythmo
+            org.opencontainers.image.description=Habit tracker web application and REST API
+            org.opencontainers.image.licenses=MIT
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          build-contexts: build=./prebuilt
+          platforms: linux/amd64,linux/arm64
+          push: true
+          sbom: true # Lists the software inside the image
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  release:
+    name: Publish
+    runs-on: ubuntu-latest
+    needs: [build, image]
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download build artefacts
+        uses: actions/download-artifact@v8
+        with:
+          name: rhythmo-dist
+          path: dist/
+
+      # Lets anyone check that a file was built from this repository:
+      # gh attestation verify <file> --repo ASPTechInc/Rhythmo
+      - name: Record how the files were built
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
+
+      - name: Create or update GitHub release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          name: Rhythmo ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*

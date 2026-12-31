@@ -1,19 +1,19 @@
 # Rhythmo — Build better habits with rhythm
 
-📦 **File:** [docker-setup.md](https://github.com/Sherida101/Rhythmo/docs/md/docker-setup.md)
+**File:** [docker-setup.md](https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/docker-setup.md)
 
-🔗 Repo: [https://github.com/Sherida101/Rhythmo](https://github.com/Sherida101/Rhythmo)
+Repo: [https://github.com/ASPTechInc/Rhythmo](https://github.com/ASPTechInc/Rhythmo)
 
 ---
 
-## 🐬 `docker-setup.md`
+## `docker-setup.md`
 
 Follow the steps below to set up Docker for **Rhythmo** project. This guide assumes that you are using an Ubuntu Operating system (OS).
 
 If not, please refer to the [Docker installation guide](https://docs.docker.com/get-docker/) for your operating system.
 
 ### Install Docker
-```markdown
+```bash
 sudo apt update
 sudo apt install -y ca-certificates curl gnupg lsb-release
 
@@ -50,22 +50,17 @@ docker run hello-world
 # Optional: Restart Docker service
 sudo systemctl restart docker
 
-# Optional: Install Docker compose plugin (Version 2 of Docker Compose)
-# Note: Docker Compose is now included as a plugin in Docker Desktop and Docker Engine.
-sudo apt-get install docker-compose-plugin
-
-# Optional: Verify Docker compose plugin installation
-docker compose version
-
 # Optional: Test Docker service
 docker ps
 ```
 
 ### Install Docker Compose
-```markdown
-sudo apt update
-sudo apt install -y docker-compose
 
-# Verify Docker Compose installation
+Docker Compose is a plugin for Docker, installed from the same source:
+
+```bash
+sudo apt install -y docker-compose-plugin
+
+# Verify the installation
 docker compose version
 ```

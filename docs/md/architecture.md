@@ -1,19 +1,22 @@
 # Rhythmo — Build better habits with rhythm
 
-📦 **File:** [architecture.md](https://github.com/Sherida101/Rhythmo/docs/md/architecture.md)
+**File:** [architecture.md](https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/architecture.md)
 
-🔗 Repo: [https://github.com/Sherida101/Rhythmo](https://github.com/Sherida101/Rhythmo)
+Repo: [https://github.com/ASPTechInc/Rhythmo](https://github.com/ASPTechInc/Rhythmo)
 
 ---
 
-# 🗂️ Project Structure
+# Project Structure
 This file outlines the structure of the Rhythmo project, including the directory layout and the purpose of each component.
 
 ```markdown
 rhythmo/
 ├── .github/                            ← GitHub Actions workflows
 │   └── workflows/
-│       └── build.yml                   ← CI workflow
+│       ├── ci.yml                      ← CI workflow
+│       ├── foss_audit.yml              ← Licence checks
+│       ├── pages.yml                   ← Publishes the website
+│       └── release.yml                 ← GitHub releases
 ├── cli/                                ← Go CLI tool
 |   ├── api/                            ← Handles HTTP calls to Java backend
 │   |   └── habits.go
@@ -21,12 +24,18 @@ rhythmo/
 │   |  ├── add.go
 │   |  ├── list.go
 │   |  └── root.go
-|   ├── model/                          ← Shared Go structs
-│   |   └── habit.go
+|   ├── config/                         ← Loads environment variables
+│   |   ├── env.go
+│   |   └── version.go
+|   ├── db/                             ← Reads and writes PostgreSQL directly
+│   |   └── db.go
+|   ├── model/                          ← Shared Go structs and streak rules
+│   |   ├── habit.go
+│   |   ├── backup.go, encryption.go    ← Backup files
+│   |   └── streak.go
+|   ├── update/                         ← Optional updates from GitHub releases
 |   ├── main.go                         ← Main entrypoint
 |   └── go.mod                          ← Go module file
-├── config/
-│   └── env.go                          ← for loading env vars
 ├── docs/                               ← Documentation
 │   ├── api.md                          ← API documentation
 │   ├── architecture.md                 ← Architecture overview
@@ -35,10 +44,17 @@ rhythmo/
 │   ├── go-setup.md                     ← Go setup instructions
 │   └── java-setup.md                   ← Java setup instructions
 │
-├── db/                                 ← Database files
-│   ├── init.sql                        ← SQL script to initialise the database
-│   └── schema.sql                      ← SQL script to create the database schema
-├── web/                                ← Java Spring Boot web app
+├── scripts/                            ← Helper scripts
+│   ├── build-pages.sh                  ← Builds the public website
+│   ├── init.sql                        ← Creates the tables, priorities and categories
+│   ├── sample-data.sql                 ← Sample habits for development
+│   ├── screenshots.sh, screenshots.mjs ← Take the screenshots in the README
+│   ├── start-db.sh                     ← Starts PostgreSQL with Docker
+│   ├── temp-db.sh                      ← Temporary database for tests and screenshots
+│   ├── test-db.sh                      ← Tests with a temporary PostgreSQL database
+│   └── third-party-notices.sh          ← Collects licences for releases
+├── web/                                ← Java Spring Boot web application
+│   ├── pages/                          ← Browser storage for the public website
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/                   ← Java source code
@@ -48,7 +64,7 @@ rhythmo/
 ├── .gitignore                          ← Git ignore file
 ├── .env                                ← Environment variables
 ├── CONTRIBUTING.md                     ← Contribution guidelines
-├── LICENSE                             ← License information
+├── LICENSE                             ← Licence information
 ├── README.md                           ← Project overview
 ```
 
@@ -57,10 +73,20 @@ rhythmo/
 ```markdown
 web/src/main/java/com/rhythmo/app/
 ├── controller/            ← MVC & REST controllers
-│   └── HabitApiController.java
+│   ├── AboutController.java   ← Version and licence for the settings window
+│   ├── ApiExceptionHandler.java
+│   ├── ErrorHandlerController.java
+│   ├── HabitController.java
+│   ├── HomeController.java
+│   ├── SecurityFilter.java    ← Refuses requests that other websites could make
+│   └── UpdateController.java  ← Checks for new versions (left out with NO_UPDATES=1)
 ├── model/                 ← Data entities
-│   └── Habit.java
+│   ├── Habit.java, HabitCategory.java, HabitPriority.java, HabitStatus.java
+│   ├── HabitRequest.java  ← What clients can send
+│   └── Streaks.java       ← Streak rules
 ├── repository/            ← JPA repository interfaces
+│   ├── HabitCategoryRepository.java
+│   ├── HabitPriorityRepository.java
 │   └── HabitRepository.java
 ├── service/               ← Business logic
 ├── RhythmoApplication.java ← Main entrypoint and application class
@@ -71,4 +97,4 @@ web/src/main/java/com/rhythmo/app/
 |------------------|:-------------------------:|:---------------------------:|
 | Entity/Model     | `Habit.java`              | com.rhythmo.app.model       |
 | Repository       | `HabitRepository.java`    | com.rhythmo.app.repository  |
-| REST Controller  | `HabitApiController.java` | com.rhythmo.app.controller  |
+| REST Controller  | `HabitController.java`    | com.rhythmo.app.controller  |

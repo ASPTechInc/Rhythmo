@@ -1,56 +1,117 @@
 /*
  Rhythmo — Build better habits with rhythm
- https://github.com/Sherida101/Rhythmo
+ https://github.com/ASPTechInc/Rhythmo
 
  See LICENSE for copyright details.
 */
+
 package com.rhythmo.app.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import java.time.OffsetDateTime; // Handles datetime
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+/** A row of the habits table created by scripts/init.sql. */
 @Entity
+@Table(name = "habits")
 public class Habit {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Specifies the generation strategy for the primary key
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
+    @Column(nullable = false, length = 100)
     private String name;
+
+    @Column(columnDefinition = "TEXT")
     private String description;
-    private String category;
-    private String status;
-    private String priority;
-    private String frequency;
-    private String reminder;
-    private int streak;
 
-    // @Column Annotation is used to specify the column details in the database
-    @Column(name = "start_date", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private OffsetDateTime startDate;
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private HabitCategory category;
 
-    @Column(name = "end_date", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private OffsetDateTime endDate;
+    @ManyToOne
+    @JoinColumn(name = "priority")
+    private HabitPriority priority;
 
-    @Column(name = "last_done", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private OffsetDateTime lastDone;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    private HabitStatus status = HabitStatus.active;
 
-    @Column(name = "created_at", updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private OffsetDateTime createdAt;
+    @Column(nullable = false, length = 50)
+    private String frequency = "daily";
 
-    @Column(name = "updated_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private OffsetDateTime updatedAt;
+    @Column(name = "reminder_time")
+    private LocalTime reminder;
 
-    // Constructors, getters, setters, etc.
-    public Long getId() {
+    private Integer streak = 0;
+
+    // PostgreSQL stores unquoted names such as startDate in lower case
+    @Column(name = "startdate", nullable = false)
+    private LocalDate startDate;
+
+    @Column(name = "enddate")
+    private LocalDate endDate;
+
+    @Column(name = "lastdone")
+    private LocalDate lastDone;
+
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PreUpdate
+    void touch() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    /** Records a completion and works out the new streak. */
+    public void markDone(LocalDate date) {
+        streak = Streaks.afterCompletion(frequency, getStoredStreak(), lastDone, date);
+        lastDone = date;
+    }
+
+    /** The streak as of today: 0 once a whole day, week or month has been missed. */
+    public int getStreak() {
+        return Streaks.current(frequency, getStoredStreak(), lastDone, LocalDate.now());
+    }
+
+    /** The streak as of the last completion, which is what the database holds. */
+    @JsonIgnore
+    public int getStoredStreak() {
+        return streak == null ? 0 : streak;
+    }
+
+    /** Whether the habit has been done in the current day, week or month. */
+    public boolean isDone() {
+        return Streaks.isDone(frequency, lastDone, LocalDate.now());
+    }
+
+    public void setStreak(int streak) {
+        this.streak = streak;
+    }
+
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -71,27 +132,27 @@ public class Habit {
     }
 
     public String getCategory() {
-        return category;
+        return category == null ? null : category.getName();
     }
 
-    public void setCategory(String category) {
+    public void setCategory(HabitCategory category) {
         this.category = category;
     }
 
-    public String getStatus() {
+    public String getPriority() {
+        return priority == null ? null : priority.getName();
+    }
+
+    public void setPriority(HabitPriority priority) {
+        this.priority = priority;
+    }
+
+    public HabitStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(HabitStatus status) {
         this.status = status;
-    }
-
-    public String getPriority() {
-        return priority;
-    }
-
-    public void setPriority(String priority) {
-        this.priority = priority;
     }
 
     public String getFrequency() {
@@ -102,154 +163,58 @@ public class Habit {
         this.frequency = frequency;
     }
 
-    public String getReminder() {
+    public LocalTime getReminder() {
         return reminder;
     }
 
-    public void setReminder(String reminder) {
+    public void setReminder(LocalTime reminder) {
         this.reminder = reminder;
     }
 
-    public int getStreak() {
-        return streak;
-    }
-
-    public void setStreak(int streak) {
-        this.streak = streak;
-    }
-    public OffsetDateTime getStartDate() {
+    public LocalDate getStartDate() {
         return startDate;
     }
-    public void setStartDate(OffsetDateTime startDate) {
+
+    public void setStartDate(LocalDate startDate) {
         this.startDate = startDate;
     }
-    public OffsetDateTime getEndDate() {
+
+    public LocalDate getEndDate() {
         return endDate;
     }
-    public void setEndDate(OffsetDateTime endDate) {
+
+    public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
     }
-    public OffsetDateTime getLastDone() {
+
+    public LocalDate getLastDone() {
         return lastDone;
     }
 
-    public void setLastDone(OffsetDateTime lastDone) {
+    public void setLastDone(LocalDate lastDone) {
         this.lastDone = lastDone;
     }
 
-    public OffsetDateTime getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt() {
-        this.createdAt = OffsetDateTime.now();
-    }
-    public OffsetDateTime getUpdatedAt() {
+    public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt() {
-        this.updatedAt = OffsetDateTime.now();
-    }
-
-    // Constructor
-    public Habit() {
-        this.createdAt = OffsetDateTime.now();
-        this.updatedAt = OffsetDateTime.now();
-    }
-
-    // Constructor with parameters
-    public Habit(String name, String description, String category, String status, String priority, String frequency,
-            String reminder) {
-        this.name = name;
-        this.description = description;
-        this.category = category;
-        this.status = status;
-        this.priority = priority;
-        this.frequency = frequency;
-        this.reminder = reminder;
-        this.streak = 0; // Default streak
-        this.createdAt = OffsetDateTime.now();
-        this.updatedAt = OffsetDateTime.now();
-    }
-
-    // toString method for easy debugging
-    // This method is used to convert the object to a string representation
-    @Override
-    public String toString() {
-        return "Habit{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", description='" + description + '\'' +
-                ", category='" + category + '\'' +
-                ", status='" + status + '\'' +
-                ", priority='" + priority + '\'' +
-                ", frequency='" + frequency + '\'' +
-                ", reminder='" + reminder + '\'' +
-                ", streak=" + streak +
-                ", startDate=" + startDate +
-                ", endDate=" + endDate +
-                ", lastDone=" + lastDone +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                '}';
-    }
-
-    // Equals and hashCode methods can be added for better comparison and hashing
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (!(o instanceof Habit))
-            return false;
-
-        Habit habit = (Habit) o;
-
-        if (streak != habit.streak)
-            return false;
-        if (!id.equals(habit.id))
-            return false;
-        if (!name.equals(habit.name))
-            return false;
-        if (!description.equals(habit.description))
-            return false;
-        if (!category.equals(habit.category))
-            return false;
-        if (!status.equals(habit.status))
-            return false;
-        if (!priority.equals(habit.priority))
-            return false;
-        if (!frequency.equals(habit.frequency))
-            return false;
-        if (!reminder.equals(habit.reminder))
-            return false;
-        if (!startDate.equals(habit.startDate))
-            return false;
-        if (!endDate.equals(habit.endDate))
-            return false;
-        if (!lastDone.equals(habit.lastDone))
-            return false;
-        if (!createdAt.equals(habit.createdAt))
-            return false;
-        return updatedAt.equals(habit.updatedAt);
+        return this == o || (o instanceof Habit other && id != null && id.equals(other.id));
     }
 
     @Override
     public int hashCode() {
-        int result = id.hashCode();
-        result = 31 * result + name.hashCode();
-        result = 31 * result + description.hashCode();
-        result = 31 * result + category.hashCode();
-        result = 31 * result + status.hashCode();
-        result = 31 * result + priority.hashCode();
-        result = 31 * result + frequency.hashCode();
-        result = 31 * result + reminder.hashCode();
-        result = 31 * result + streak;
-        result = 31 * result + startDate.hashCode();
-        result = 31 * result + endDate.hashCode();
-        result = 31 * result + lastDone.hashCode();
-        result = 31 * result + createdAt.hashCode();
-        result = 31 * result + updatedAt.hashCode();
-        return result;
+        return Habit.class.hashCode(); // The id changes when a new habit is saved
+    }
+
+    @Override
+    public String toString() {
+        return "Habit{id=" + id + ", name='" + name + "'}";
     }
 }

@@ -9,133 +9,163 @@
     code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
     pre code { display: block; padding: 10px; overflow-x: auto; }
     h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
   </style>
 </head>
 <body>
-<h1 id="rhythmo-build-better-habits-with-rhythm">Rhythmo — Build better
+<h1 id="rhythmo--build-better-habits-with-rhythm">Rhythmo — Build better
 habits with rhythm</h1>
-<p>📦 <strong>File:</strong> api.md 🔗 Repo: <a
-href="https://github.com/Sherida101/Rhythmo">https://github.com/Sherida101/Rhythmo</a></p>
+<p><strong>File:</strong> <a
+href="https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/api.md">api.md</a></p>
+<p>Repo: <a
+href="https://github.com/ASPTechInc/Rhythmo"><span>https://github.com/ASPTechInc/Rhythmo</span></a></p>
 <hr />
-<h1 id="rhythmo-rest-api">📡 Rhythmo REST API</h1>
+<h1 id="rhythmo-rest-api">Rhythmo REST API</h1>
 <p>This is the REST API for the Rhythmo Spring Boot backend. It exposes
 endpoints to manage user habits.</p>
-<h2 id="base-url">🔗 Base URL</h2>
+<h2 id="base-url">Base URL</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">http://localhost:8080/api/habits</span></span></code></pre></div>
-<p>To set the base API URL using flags or a config file:</p>
+<p>The CLI takes the address without <code>/api/habits</code>, from
+<code>API_URL</code> or a flag:</p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./habit-cli</span> <span class="at">--api</span><span class="op">=</span>http://localhost:8080/api/habits</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run . list <span class="at">--api</span> http://localhost:8080</span></code></pre></div>
 <hr />
-<h2 id="endpoints">📘 Endpoints</h2>
-<h3 id="get-all-users">🧾 Get All Users</h3>
-<p><strong>GET</strong> <code>/api/users</code></p>
-<p><strong>Example</strong>
-<code>curl http://localhost:8080/api/users</code></p>
-<p><strong>Response</strong></p>
+<h2 id="endpoints">Endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GET</strong> <code>/api/habits</code></td>
+<td>Get all habits</td>
+</tr>
+<tr>
+<td><strong>GET</strong> <code>/api/habits/{id}</code></td>
+<td>Get one habit</td>
+</tr>
+<tr>
+<td><strong>GET</strong> <code>/api/habits/name/{name}</code></td>
+<td>Get the first habit with this name</td>
+</tr>
+<tr>
+<td><strong>GET</strong> <code>/api/habits/category/{name}</code></td>
+<td>Get the habits in a category</td>
+</tr>
+<tr>
+<td><strong>GET</strong> <code>/api/habits/status/{status}</code></td>
+<td>Get habits that are <code>active</code>, <code>paused</code>,
+<code>completed</code> or <code>abandoned</code></td>
+</tr>
+<tr>
+<td><strong>POST</strong> <code>/api/habits</code></td>
+<td>Create a habit. Answers <code>201 Created</code></td>
+</tr>
+<tr>
+<td><strong>POST</strong> <code>/api/habits/import</code></td>
+<td>Add the habits from a <a href="backup-format.html">backup
+file</a></td>
+</tr>
+<tr>
+<td><strong>PUT</strong> <code>/api/habits/{id}</code></td>
+<td>Change a habit. Fields you leave out keep their value</td>
+</tr>
+<tr>
+<td><strong>PUT</strong> <code>/api/habits/{id}/done</code></td>
+<td>Mark a habit as done today or add <code>?date=2026-12-30</code></td>
+</tr>
+<tr>
+<td><strong>DELETE</strong> <code>/api/habits/{id}</code></td>
+<td>Delete a habit. Answers <code>204 No Content</code></td>
+</tr>
+<tr>
+<td><strong>GET</strong> <code>/api/updates</code></td>
+<td>Ask GitHub whether there is a newer version of Rhythmo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="habit">Habit</h3>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Jane Doe&quot;</span><span class="fu">,</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;email&quot;</span><span class="fu">:</span> <span class="st">&quot;jane.doe@example.com&quot;</span><span class="fu">,</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;password&quot;</span><span class="fu">:</span> <span class="st">&quot;hashed_password&quot;</span><span class="fu">,</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-17&quot;</span><span class="fu">,</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-17&quot;</span><span class="fu">,</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;lastLogin&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-17&quot;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
-<h3 id="get-all-habits">🧾 Get All Habits</h3>
-<p><strong>GET</strong> <code>/api/habits</code></p>
-<p><strong>Example</strong></p>
-<p><code>curl http://localhost:8080/api/habits</code></p>
-<p><strong>Response</strong></p>
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Exercise&quot;</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Stay fit and healthy!&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="st">&quot;Fitness&quot;</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;priority&quot;</span><span class="fu">:</span> <span class="st">&quot;Medium&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;active&quot;</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;frequency&quot;</span><span class="fu">:</span> <span class="st">&quot;weekly&quot;</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;reminder&quot;</span><span class="fu">:</span> <span class="st">&quot;07:00:00&quot;</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;startDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-09-15&quot;</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;endDate&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-30&quot;</span><span class="fu">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;done&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-09-15T08:00:00&quot;</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-30T10:00:00&quot;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>streak</code> counts the days, weeks (from Monday) or months
+in a row, depending on <code>frequency</code>. It is 0 once a whole one
+has been missed.</li>
+<li><code>done</code> is true when the habit has been done in the
+current day, week or month.</li>
+<li><code>id</code>, <code>done</code>, <code>createdAt</code> and
+<code>updatedAt</code> are set by the server.</li>
+</ul>
+<h3 id="create-a-habit">Create a habit</h3>
+<p>Only <code>name</code> is required. <code>frequency</code> can be
+<code>daily</code> (the default), <code>weekly</code> or
+<code>monthly</code>, <code>priority</code> can be <code>low</code>,
+<code>medium</code> or <code>high</code> and a new <code>category</code>
+is created if needed.</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Read Book&quot;</span><span class="fu">,</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-17&quot;</span><span class="fu">,</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">4</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
-<h3 id="create-habit">➕ Create Habit</h3>
-<p><strong>POST</strong> <code>/api/habits</code></p>
-<p><strong>Example</strong></p>
-<p><code>curl http://localhost:8080/api/habits -X POST -H "Content-Type: application/json" -d '{"name": "Exercise", "lastDone": "2025-04-18", "streak": 1}'</code></p>
-<p><strong>Request Body</strong></p>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://localhost:8080/api/habits <span class="at">-H</span> <span class="st">&quot;Content-Type: application/json&quot;</span> <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;name&quot;: &quot;Exercise&quot;, &quot;frequency&quot;: &quot;weekly&quot;, &quot;category&quot;: &quot;Fitness&quot;}&#39;</span></span></code></pre></div>
+<h3 id="mark-a-habit-as-done">Mark a habit as done</h3>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Exercise&quot;</span><span class="fu">,</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-18&quot;</span><span class="fu">,</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">1</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
-<p><strong>Response</strong></p>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> PUT http://localhost:8080/api/habits/1/done</span></code></pre></div>
+<p>The date cannot be in the future or before the last completion.</p>
+<h3 id="check-for-updates">Check for updates</h3>
 <div class="sourceCode" id="cb6"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Exercise&quot;</span><span class="fu">,</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-18&quot;</span><span class="fu">,</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">1</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
-<h3 id="update-habit">✏️ Update Habit</h3>
-<p><strong>PUT</strong> <code>/api/habits/{id}</code></p>
-<p><strong>Example</strong></p>
-<p><code>curl http://localhost:8080/api/habits/1 -X PUT -H "Content-Type: application/json" -d '{"name": "Exercise", "lastDone": "2025-04-19", "streak": 2}'</code></p>
-<p><strong>Request Body</strong></p>
+class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;current&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0.0&quot;</span><span class="fu">,</span> <span class="dt">&quot;latest&quot;</span><span class="fu">:</span> <span class="st">&quot;1.1.0&quot;</span><span class="fu">,</span> <span class="dt">&quot;available&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/ASPTechInc/Rhythmo/releases/tag/v1.1.0&quot;</span> <span class="fu">}</span></span></code></pre></div>
+<p>GitHub's answer is kept for an hour. Rhythmo answers
+<code>502 Bad Gateway</code> if GitHub cannot be reached. A web
+application built with <code>NO_UPDATES=1</code> does not have this
+endpoint.</p>
+<h3 id="errors">Errors</h3>
+<p>Errors are JSON with a <code>detail</code> message:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Exercise&quot;</span><span class="fu">,</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-04-19&quot;</span><span class="fu">,</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">2</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
-<h3 id="delete-habit">❌ Delete Habit</h3>
-<p><strong>DELETE</strong> <code>/api/habits/{id}</code></p>
-<p><strong>Example</strong>:
-<code>curl http://localhost:8080/api/habits/1 -X DELETE</code></p>
-<p><strong>Response</strong></p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="er">204</span> <span class="er">No</span> <span class="er">Content</span></span></code></pre></div>
+class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="dv">404</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Not Found&quot;</span><span class="fu">,</span> <span class="dt">&quot;detail&quot;</span><span class="fu">:</span> <span class="st">&quot;No habit has the ID 99.&quot;</span> <span class="fu">}</span></span></code></pre></div>
 <hr />
-<h2 id="future-improvements">🔐 Future Improvements</h2>
-<h3 id="core-functionality-foundation">🛠️ Core Functionality
+<h2 id="future-improvements">Future improvements</h2>
+<h3 id="core-functionality-foundation">Core Functionality
 (Foundation)</h3>
 <ul>
-<li><strong>Data Management</strong>
+<li><p><strong>Data Management</strong></p>
 <ul>
-<li><p>Store data in PostgreSQL</p></li>
-<li><p>Use JPA (Hibernate) for models</p></li>
-<li><p>Add validation methods to ensure that the habit data is valid
-(e.g., check if the name is not empty, the frequency is valid,
-etc.)</p></li>
-<li><p>Add methods to convert the habit to a DTO (Data Transfer Object)
-for API responses or to a different format for storage in a different
-database</p></li>
+<li>Keep a history of completions, so that a missed day can be filled in
+later</li>
 </ul></li>
-<li><strong>User Management</strong>
+<li><p><strong>User Management</strong></p>
 <ul>
 <li>Spring Security for authentication (JWT or session)</li>
 <li>User-specific habits</li>
 </ul></li>
-<li><strong>Habit Tracking</strong>
+<li><p><strong>Habit Tracking</strong></p>
 <ul>
-<li>Handle user interactions, such as marking a habit as done, skipping
-a habit, etc.</li>
-<li>Calculate progress, check if a habit is due, etc.</li>
-<li>Handle habit history, such as tracking the progress over time,
-tracking the streak, etc.</li>
+<li>Skip a habit without losing its streak</li>
 </ul></li>
 </ul>
 <hr />
-<h3 id="enhanced-user-experience-growth">📈 Enhanced User Experience
+<h3 id="enhanced-user-experience-growth">Enhanced User Experience
 (Growth)</h3>
 <ul>
-<li><strong>Analytics &amp; Visualisation</strong>
+<li><p><strong>Analytics &amp; Visualisation</strong></p>
 <ul>
 <li><p>Habit completion history</p></li>
 <li><p>Track time spent per habit</p></li>
@@ -143,7 +173,7 @@ tracking the streak, etc.</li>
 tracking the completion rate, etc.</p></li>
 <li><p>Add a calendar heatmap like GitHub streaks</p></li>
 </ul></li>
-<li><strong>Reminders &amp; Notifications</strong>
+<li><p><strong>Reminders &amp; Notifications</strong></p>
 <ul>
 <li><p>Handle reminders, notifications, etc.</p></li>
 <li><p>Handle habit reminders, such as sending reminders for a habit,
@@ -153,10 +183,10 @@ habit, snoozing notifications for a habit, etc.</p></li>
 </ul></li>
 </ul>
 <hr />
-<h3 id="expansion-engagement-scaling">🚀 Expansion &amp; Engagement
+<h3 id="expansion--engagement-scaling">Expansion &amp; Engagement
 (Scaling)</h3>
 <ul>
-<li><strong>Gamification &amp; Social Features</strong>
+<li><p><strong>Gamification &amp; Social Features</strong></p>
 <ul>
 <li><p>Handle habit gamification, such as adding points for completing a
 habit, adding badges for completing a habit, etc.</p></li>
@@ -169,44 +199,31 @@ habit, redeeming penalties for skipping a habit, etc.</p></li>
 <li><p>Handle habit sharing, such as sharing a habit with a friend,
 sharing a habit with a group, etc.</p></li>
 </ul></li>
-<li><strong>Integration &amp; Synchronisation</strong>
+<li><p><strong>Integration &amp; Synchronisation</strong></p>
 <ul>
 <li>Handle habit synchronisation, such as syncing a habit with a
 calendar, syncing a habit with a task manager, etc.</li>
 <li>Handle habit integration, such as integrating a habit with a fitness
-tracker, integrating a habit with a health app, etc.</li>
+tracker, integrating a habit with a health application, etc.</li>
 </ul></li>
 </ul>
 <hr />
-<h3 id="platform-expansion-future-development">📱 Platform Expansion
+<h3 id="platform-expansion-future-development">Platform Expansion
 (Future Development)</h3>
 <ul>
-<li><strong>Mobile Development</strong>
+<li><p><strong>Mobile Development</strong></p>
 <ul>
-<li>Build a mobile app later using Kotlin or Flutter and sync with
-backend</li>
+<li>Build a mobile application later using Kotlin or Flutter and sync
+with backend</li>
 </ul></li>
-<li><strong>Feature Expansion</strong>
+<li><p><strong>Feature Expansion</strong></p>
 <ul>
-<li>Expansion from habits to lifestyle, journaling, routines, etc.</li>
+<li>Expansion from habits to lifestyle, journalling, routines, etc.</li>
 </ul></li>
-<li><strong>Performance Enhancements</strong>
+<li><p><strong>Performance Enhancements</strong></p>
 <ul>
 <li>Add concurrency later to process multiple habits or reminders.</li>
 </ul></li>
 </ul>
 <hr />
-<h3 id="front-end">Front end</h3>
-<ul>
-<li>Add/Edit/Delete Habits</li>
-<li>Mark as done</li>
-<li>View streaks visually</li>
-</ul>
-<h3 id="planned-endpoints">Planned endpoints</h3>
-<ul>
-<li>Fetch all habits from the server</li>
-<li>Post new habits</li>
-<li>Mark habits as done</li>
-<li>Push/pull sync logic</li>
-</ul>
 </body></html>

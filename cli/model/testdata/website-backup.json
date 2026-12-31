@@ -1,0 +1,12 @@
+{
+  "app": "rhythmo",
+  "version": 1,
+  "encryption": {
+    "cipher": "AES-256-GCM",
+    "kdf": "PBKDF2-SHA256",
+    "iterations": 600000,
+    "salt": "+9K55zRNNQufwjH/QrH2PA==",
+    "iv": "KI9MqheKj4A0VVE2"
+  },
+  "data": "plUQF6jxJ3xUV/Mkx2GeaWQhWKCXDoUel9R9GtEX9u1SyR0zhR2VZGrqn3VTptyJz7S5fWLPcqWxzUAVSGYA6YZss8VZLbKjpLN6x7i6eBqjQ+2kCbMNHPPh+2ljWCx8yiU2bZ4P9jnUSUEuBQCdB/cKlO03oJFNyoox3VcTYS8ICGT0+Tv2BNM+hnx9RYtqXuZ7+ZldlONdadM+3qUktMFruMp5"
+}

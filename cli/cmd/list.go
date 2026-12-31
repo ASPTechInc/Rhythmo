@@ -1,38 +1,33 @@
 // Rhythmo — Build better habits with rhythm
-// https://github.com/Sherida101/Rhythmo
+// https://github.com/ASPTechInc/Rhythmo
 //
 // See LICENSE for copyright details.
 
 package cmd
 
-import (
-	"fmt"
-
-	"github.com/Sherida101/Rhythmo/cli/api"
-	"github.com/spf13/cobra"
-)
+import "github.com/spf13/cobra"
 
 var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List all habits",
-	Run: func(cmd *cobra.Command, args []string) {
-		// Pass an empty string to use API_URL from .env
-		habits, err := api.FetchHabits("")
-		// habits, err := api.FetchHabits("http://localhost:8080")
-
+	Long:  `List all habits. [x] means that the habit is done for the current day, week or month.`,
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		habits, err := openStore().Habits()
 		if err != nil {
-			fmt.Println("❌ Error fetching habits:", err)
-			return
+			return err
 		}
-
 		if len(habits) == 0 {
-			fmt.Println("📭 No habits found.")
-			return
+			cmd.Println("No habits found.")
 		}
-
 		for _, h := range habits {
-			fmt.Printf("✅ [%d] %s (Streak: %d days)\n", h.ID, h.Name, h.Streak)
+			mark := "[ ]"
+			if h.Done {
+				mark = "[x]"
+			}
+			cmd.Printf("%s [%d] %s (Streak: %s)\n", mark, h.ID, h.Name, streakText(h))
 		}
+		return nil
 	},
 }
 

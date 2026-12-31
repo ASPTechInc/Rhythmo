@@ -9,89 +9,127 @@
     code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
     pre code { display: block; padding: 10px; overflow-x: auto; }
     h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
   </style>
 </head>
 <body>
-<h1 id="rhythmo-build-better-habits-with-rhythm">Rhythmo — Build better
+<h1 id="rhythmo--build-better-habits-with-rhythm">Rhythmo — Build better
 habits with rhythm</h1>
-<p>📦 <strong>File:</strong> cli.md 🔗 Repo: <a
-href="https://github.com/Sherida101/Rhythmo">https://github.com/Sherida101/Rhythmo</a></p>
+<p><strong>File:</strong> <a
+href="https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/cli.md">cli.md</a></p>
+<p>Repo: <a
+href="https://github.com/ASPTechInc/Rhythmo"><span>https://github.com/ASPTechInc/Rhythmo</span></a></p>
 <hr />
-<h2 id="docscli.md">🖥️ <code>docs/CLI.md</code></h2>
+<h1 id="rhythmo-cli-documentation">Rhythmo CLI documentation</h1>
+<p>This is the command-line interface (CLI) tool written in Go to manage
+your daily habits from the terminal.</p>
+<h2 id="how-to-run">How to Run</h2>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># ⚙️ Rhythmo CLI documentation</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>This is the command-line interface (CLI) tool written in Go to manage your daily habits from the terminal.</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## 🚀 How to Run</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cli</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run main.go</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">## 🚀 How to Build</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">```</span><span class="fu">bash</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> build <span class="at">-o</span> rhythmo-cli</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ex">./rhythmo-cli</span></span></code></pre></div>
-<h2 id="commands-planned">📦 Commands (Planned)</h2>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/start-db.sh</span>   <span class="co"># Starts PostgreSQL with Docker</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cli</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run . list</span></code></pre></div>
+<h2 id="how-to-build">How to Build</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> build <span class="at">-o</span> rhythmo-cli .</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./rhythmo-cli</span> list</span></code></pre></div>
+<h2 id="commands">Commands</h2>
 <table>
-<colgroup>
-<col style="width: 19%" />
-<col style="width: 31%" />
-<col style="width: 27%" />
-<col style="width: 21%" />
-</colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Command</th>
-<th style="text-align: center;">Description</th>
-<th style="text-align: center;">Example</th>
-<th style="text-align: center;">Run</th>
+<th>Description</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>list</code></td>
-<td style="text-align: center;">View all habits</td>
-<td style="text-align: center;">rhythmo list</td>
-<td style="text-align: center;">go run main.go list</td>
+<td>View all habits and their streaks</td>
+<td><code>rhythmo-cli list</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>add "Read Book"</code></td>
-<td style="text-align: center;">Add a new habit</td>
-<td style="text-align: center;">rhythmo add “Read Book”</td>
-<td style="text-align: center;"></td>
+<td>Add a new habit</td>
+<td><code>rhythmo-cli add "Read Book"</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>done 3</code></td>
-<td style="text-align: center;">Mark habit ID 3 as completed</td>
-<td style="text-align: center;">rhythmo done 3</td>
-<td style="text-align: center;"></td>
+<td>Mark habit ID 3 as completed today</td>
+<td><code>rhythmo-cli done 3</code></td>
 </tr>
-<tr class="even">
+<tr>
+<td><code>edit 3</code></td>
+<td>Change habit ID 3</td>
+<td><code>rhythmo-cli edit 3 --name "Read"</code></td>
+</tr>
+<tr>
 <td><code>delete 5</code></td>
-<td style="text-align: center;">Delete habit with ID 5</td>
-<td style="text-align: center;">rhythmo delete 5</td>
-<td style="text-align: center;"></td>
+<td>Delete habit with ID 5</td>
+<td><code>rhythmo-cli delete 5</code></td>
 </tr>
-<tr class="odd">
+<tr>
+<td><code>export [file]</code></td>
+<td>Save all habits to an encrypted <a href="backup-format.html">backup
+file</a></td>
+<td><code>rhythmo-cli export habits.json</code></td>
+</tr>
+<tr>
+<td><code>import &lt;file&gt;</code></td>
+<td>Add the habits from a backup file</td>
+<td><code>rhythmo-cli import habits.json</code></td>
+</tr>
+<tr>
 <td><code>sync</code></td>
-<td style="text-align: center;">Sync with web API</td>
-<td style="text-align: center;">rhythmo sync</td>
-<td style="text-align: center;"></td>
+<td>Check the connection to the web application or database</td>
+<td><code>rhythmo-cli sync</code></td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>Install the newest version</td>
+<td><code>rhythmo-cli update</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="web-api-integration">🌐 Web API Integration</h2>
-<p>The CLI can synchronise with the Spring Boot REST API.</p>
-<p>See <a href="api.md">API documentation</a> for details.</p>
-<h2 id="running-tests">🧪 Running Tests</h2>
-<h3 id="go-cli">Go CLI</h3>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test ./...</span></code></pre></div>
-<h3 id="java-backend">Java backend</h3>
+<p><code>add</code> accepts <code>--frequency</code>,
+<code>--category</code>, <code>--priority</code>,
+<code>--description</code>, <code>--reminder</code>,
+<code>--status</code>, <code>--start-date</code> and
+<code>--end-date</code>. <code>edit</code> accepts the same options,
+plus <code>--name</code> and without <code>--start-date</code> and
+changes only the ones you give. <code>done</code> accepts
+<code>--date</code>. Dates are written as DD-MM-YYYY. Add
+<code>--help</code> to any command to see its options.</p>
+<p><code>export</code> asks for a password of at least 8 characters and
+<code>import</code> asks for it again. Use <code>export --plain</code>
+for a file without encryption. In a script, set
+<code>RHYTHMO_BACKUP_PASSWORD</code> instead of typing the password.</p>
+<p>A failed command prints the reason and exits with status 1.</p>
+<h2 id="updates">Updates</h2>
+<p><code>update</code> downloads the newest release from GitHub, checks
+it against the release's SHA-256 checksums and replaces the program.</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./mvnw</span> test</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rhythmo-cli</span> update <span class="at">--check</span>     <span class="co"># Only say whether there is a new version</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rhythmo-cli</span> update <span class="at">--auto</span> on   <span class="co"># Check once a day, after a command and install new versions</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rhythmo-cli</span> update <span class="at">--auto</span> off</span></code></pre></div>
+<p>Automatic updates are off by default. A copy built from source does
+not update itself: use <code>git pull</code>. The Docker image has no
+<code>update</code> command and neither does a program built with
+<code>go build -tags noupdate</code>.</p>
+<h2 id="web-application-or-database">Web application or database</h2>
+<p>The CLI keeps no copy of your habits. It reads its settings from
+<code>.env</code> in the project root or in <code>cli/</code>:</p>
+<ul>
+<li>With <code>API_URL</code> set, it uses the web application's REST
+API, so the web application must be running. <code>--api</code>
+overrides the address for one command.</li>
+<li>With <code>API_URL</code> empty, it uses the database set by the
+<code>DB_*</code> values.</li>
+</ul>
+<p>See <a href="api.html">API documentation</a> for details of the REST
+API.</p>
+<h2 id="running-tests">Running Tests</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cli</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test ./...</span></code></pre></div>
 </body></html>

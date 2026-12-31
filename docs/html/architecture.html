@@ -9,97 +9,121 @@
     code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
     pre code { display: block; padding: 10px; overflow-x: auto; }
     h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
   </style>
 </head>
 <body>
-<h1 id="rhythmo-build-better-habits-with-rhythm">Rhythmo — Build better
+<h1 id="rhythmo--build-better-habits-with-rhythm">Rhythmo — Build better
 habits with rhythm</h1>
-<p>📦 <strong>File:</strong> architecture.md 🔗 Repo: <a
-href="https://github.com/Sherida101/Rhythmo">https://github.com/Sherida101/Rhythmo</a></p>
+<p><strong>File:</strong> <a
+href="https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/architecture.md">architecture.md</a></p>
+<p>Repo: <a
+href="https://github.com/ASPTechInc/Rhythmo"><span>https://github.com/ASPTechInc/Rhythmo</span></a></p>
 <hr />
-<h1 id="project-structure">🗂️ Project Structure</h1>
+<h1 id="project-structure">Project Structure</h1>
 <p>This file outlines the structure of the Rhythmo project, including
 the directory layout and the purpose of each component.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>rhythmo/</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>├── .github/                            ← GitHub Actions workflows</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>│   └── workflows/</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>│       └── build.yml                   ← CI workflow</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>├── cli/                                ← Go CLI tool</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>|   ├── api/                            ← Handles HTTP calls to Java backend</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>│   |   └── habits.go</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>|   ├──cmd/                             ← Cobra CLI commands</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>│   |  ├── add.go</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>│   |  ├── list.go</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>│   |  └── root.go</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>|   ├── model/                          ← Shared Go structs</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>│   |   └── habit.go</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>|   ├── main.go                         ← Main entrypoint</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>|   └── go.mod                          ← Go module file</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>├── config/</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>│   └── env.go                          ← for loading env vars</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>├── docs/                               ← Documentation</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>│   ├── api.md                          ← API documentation</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>│   ├── architecture.md                 ← Architecture overview</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>│   ├── cli.md                          ← CLI documentation</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>│   ├── full-stack-walkthrough.md       ← Full-stack walkthrough</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>│   ├── go-setup.md                     ← Go setup instructions</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>│   └── java-setup.md                   ← Java setup instructions</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>│   </span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>├── db/                                 ← Database files</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>│   ├── init.sql                        ← SQL script to initialise the database</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>│   └── schema.sql                      ← SQL script to create the database schema</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>├── web/                                ← Java Spring Boot web app</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>│   ├── src/</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>│   │   ├── main/</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>│   │   │   ├── java/                   ← Java source code</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>│   │   │   └── resources/              ← Static files (HTML, CSS, JS)</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>│   │   └── test/                       ← Java test code</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>│   └── pom.xml                         ← Maven build file</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>├── .gitignore                          ← Git ignore file</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>├── .env                                ← Environment variables</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>├── CONTRIBUTING.md                     ← Contribution guidelines </span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>├── LICENSE                             ← License information</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>├── README.md                           ← Project overview</span></code></pre></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>│       ├── ci.yml                      ← CI workflow</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>│       ├── foss_audit.yml              ← Licence checks</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>│       ├── pages.yml                   ← Publishes the website</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>│       └── release.yml                 ← GitHub releases</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>├── cli/                                ← Go CLI tool</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── api/                            ← Handles HTTP calls to Java backend</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>│   |   └── habits.go</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├──cmd/                             ← Cobra CLI commands</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>│   |  ├── add.go</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>│   |  ├── list.go</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>│   |  └── root.go</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── config/                         ← Loads environment variables</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>│   |   ├── env.go</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>│   |   └── version.go</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── db/                             ← Reads and writes PostgreSQL directly</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>│   |   └── db.go</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── model/                          ← Shared Go structs and streak rules</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>│   |   ├── habit.go</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>│   |   ├── backup.go, encryption.go    ← Backup files</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>│   |   └── streak.go</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── update/                         ← Optional updates from GitHub releases</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   ├── main.go                         ← Main entrypoint</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   └── go.mod                          ← Go module file</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>├── docs/                               ← Documentation</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>│   ├── api.md                          ← API documentation</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>│   ├── architecture.md                 ← Architecture overview</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>│   ├── cli.md                          ← CLI documentation</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>│   ├── full-stack-walkthrough.md       ← Full-stack walkthrough</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>│   ├── go-setup.md                     ← Go setup instructions</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>│   └── java-setup.md                   ← Java setup instructions</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>│</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>├── scripts/                            ← Helper scripts</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>│   ├── build-pages.sh                  ← Builds the public website</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>│   ├── init.sql                        ← Creates the tables, priorities and categories</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>│   ├── sample-data.sql                 ← Sample habits for development</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>│   ├── screenshots.sh, screenshots.mjs ← Take the screenshots in the README</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>│   ├── start-db.sh                     ← Starts PostgreSQL with Docker</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>│   ├── temp-db.sh                      ← Temporary database for tests and screenshots</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>│   ├── test-db.sh                      ← Tests with a temporary PostgreSQL database</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>│   └── third-party-notices.sh          ← Collects licences for releases</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>├── web/                                ← Java Spring Boot web application</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>│   ├── pages/                          ← Browser storage for the public website</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>│   ├── src/</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>│   │   ├── main/</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>│   │   │   ├── java/                   ← Java source code</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>│   │   │   └── resources/              ← Static files (HTML, CSS, JS)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>│   │   └── test/                       ← Java test code</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>│   └── pom.xml                         ← Maven build file</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>├── .gitignore                          ← Git ignore file</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>├── .env                                ← Environment variables</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>├── CONTRIBUTING.md                     ← Contribution guidelines</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>├── LICENSE                             ← Licence information</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>├── README.md                           ← Project overview</span></code></pre></div>
 <h2 id="java-web-package-layout">Java web package layout</h2>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>web/src/main/java/com/rhythmo/app/</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>├── controller/            ← MVC &amp; REST controllers</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>│   └── HabitApiController.java</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>├── model/                 ← Data entities</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>│   └── Habit.java</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>├── repository/            ← JPA repository interfaces</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>│   └── HabitRepository.java</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>├── service/               ← Business logic</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>├── RhythmoApplication.java ← Main entrypoint and application class</span></code></pre></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>│   ├── AboutController.java   ← Version and licence for the settings window</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>│   ├── ApiExceptionHandler.java</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>│   ├── ErrorHandlerController.java</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>│   ├── HabitController.java</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>│   ├── HomeController.java</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>│   ├── SecurityFilter.java    ← Refuses requests that other websites could make</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>│   └── UpdateController.java  ← Checks for new versions (left out with NO_UPDATES=1)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>├── model/                 ← Data entities</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>│   ├── Habit.java, HabitCategory.java, HabitPriority.java, HabitStatus.java</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>│   ├── HabitRequest.java  ← What clients can send</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>│   └── Streaks.java       ← Streak rules</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>├── repository/            ← JPA repository interfaces</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>│   ├── HabitCategoryRepository.java</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>│   ├── HabitPriorityRepository.java</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>│   └── HabitRepository.java</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>├── service/               ← Business logic</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>├── RhythmoApplication.java ← Main entrypoint and application class</span></code></pre></div>
 <table>
-<colgroup>
-<col style="width: 24%" />
-<col style="width: 36%" />
-<col style="width: 39%" />
-</colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Type</th>
 <th style="text-align: center;">File</th>
 <th style="text-align: center;">Path</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Entity/Model</td>
 <td style="text-align: center;"><code>Habit.java</code></td>
 <td style="text-align: center;">com.rhythmo.app.model</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Repository</td>
 <td style="text-align: center;"><code>HabitRepository.java</code></td>
 <td style="text-align: center;">com.rhythmo.app.repository</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>REST Controller</td>
-<td
-style="text-align: center;"><code>HabitApiController.java</code></td>
+<td style="text-align: center;"><code>HabitController.java</code></td>
 <td style="text-align: center;">com.rhythmo.app.controller</td>
 </tr>
 </tbody>

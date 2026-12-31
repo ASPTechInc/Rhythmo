@@ -1,16 +1,54 @@
 # Go
 cli/bin/
 cli/*.exe
+cli/rhythmo-cli
+cli/rhythmo
+cli/cli
+*.test
+*.out
 
 # Java
 web/target/
+web/build/
+web/.gradle/
+web/bin/
 web/.classpath
 web/.project
 web/.settings/
+web/.factorypath
+*.class
+hs_err_pid*
+
+# Node (only used for Git hooks)
+node_modules/
+
+# Release builds
+dist/
+prebuilt/
+
+# Backups made with the CLI, which hold personal habits
+cli/*.json
+
+# IDEs
+.idea/
+*.iml
+*.swp
 
 # System
 .DS_Store
+Thumbs.db
 
 # User specific
 logs/
+*.log
 .env
+.env.*
+!.env.example
+
+# Secrets
+.secrets
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.base64

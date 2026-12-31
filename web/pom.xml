@@ -10,20 +10,35 @@
   <!-- Group, artifact and version -->
   <groupId>com.rhythmo.app</groupId>
   <artifactId>rhythmo-web</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
+  <version>${revision}</version>
   <packaging>jar</packaging>
+
+  <name>rhythmo-web</name>
+  <description>Web application and REST API for the Rhythmo habit tracker</description>
+  <url>https://github.com/ASPTechInc/Rhythmo</url>
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://opensource.org/license/mit</url>
+    </license>
+  </licenses>
 
   <!-- Spring Boot parent -->
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.2.5</version>
+    <version>4.2.1</version>
     <relativePath/> <!-- lookup parent from repo -->
   </parent>
 
   <!-- Java version setup -->
   <properties>
+    <updates.script.excluded>none</updates.script.excluded>
+    <!-- Releases set this from the Git tag: ./mvnw package -Drevision=1.0.0 -->
+    <revision>0.0.1-SNAPSHOT</revision>
     <java.version>17</java.version>
+    <!-- A fixed date, so that building the same source again gives the same .jar -->
+    <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
   <!-- Dependencies -->
@@ -31,7 +46,7 @@
     <!-- Web Starter -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 
     <!-- Devtools -->
@@ -42,18 +57,18 @@
       <optional>true</optional>
     </dependency>
 
-    <!-- Spring Boot Test (includes JUnit 5) -->
+    <!-- Web MVC tests (includes JUnit, Mockito and MockMvc) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-test</artifactId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
       <scope>test</scope>
     </dependency>
 
-    <!-- Mockito -->
+    <!-- In-memory database, so tests need no PostgreSQL server -->
     <dependency>
-        <groupId>org.mockito</groupId>
-        <artifactId>mockito-core</artifactId>
-        <scope>test</scope>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
     </dependency>
 
     <!-- Thymeleaf for HTML rendering -->
@@ -72,31 +87,30 @@
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <version>42.5.0</version>
       <scope>runtime</scope>
-    </dependency>
-
-    <!-- Jakarta Persistence API -->
-    <dependency>
-      <groupId>jakarta.persistence</groupId>
-      <artifactId>jakarta.persistence-api</artifactId>
-      <version>3.2.0</version>
-    </dependency>
-
-    <!-- javax servlet API -->
-    <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>javax.servlet-api</artifactId>
-      <version>4.0.1</version>
-      <scope>provided</scope>
     </dependency>
   </dependencies>
 
   <!-- Build Plugins -->
   <build>
-    <!-- State source and test directories -->
-    <sourceDirectory>/web/src/main/java</sourceDirectory>
-    <testSourceDirectory>/web/src/test/java</testSourceDirectory>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>${updates.script.excluded}</exclude>
+        </excludes>
+      </resource>
+      <!-- Shown in the settings window -->
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <targetPath>static/about</targetPath>
+        <includes>
+          <include>CHANGELOG.md</include>
+          <include>PRIVACY_POLICY.md</include>
+          <include>LICENSE</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>
@@ -107,4 +121,36 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Leaves out the update feature, for application stores and Linux distributions that install updates
+         themselves: ./mvnw clean package -DnoUpdates -->
+    <profile>
+      <id>no-updates</id>
+      <activation>
+        <property>
+          <name>noUpdates</name>
+        </property>
+      </activation>
+      <properties>
+        <updates.script.excluded>static/updates.js</updates.script.excluded>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <excludes>
+                <exclude>**/UpdateController.java</exclude>
+              </excludes>
+              <testExcludes>
+                <testExclude>**/UpdateControllerTest.java</testExclude>
+              </testExcludes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

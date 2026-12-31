@@ -1,47 +1,45 @@
 # Rhythmo — Build better habits with rhythm
 
-📦 **File:** [full-stack-walkthrough.md](https://github.com/Sherida101/Rhythmo/docs/md/full-stack-walkthrough.md)
+**File:** [full-stack-walkthrough.md](https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/full-stack-walkthrough.md)
 
-🔗 Repo: [https://github.com/Sherida101/Rhythmo](https://github.com/Sherida101/Rhythmo)
+Repo: [https://github.com/ASPTechInc/Rhythmo](https://github.com/ASPTechInc/Rhythmo)
 
 ---
 
-## 🧱 `full-stack-walkthrough.md`
+## `full-stack-walkthrough.md`
 
-```markdown
 ## How the Go CLI talks to the Spring Boot API
 
-The **Rhythmo** project consists of two main components: a **Go CLI** application and a **Spring Boot API**. These two components interact via Hypertext Transfer Protocol (HTTP) requests.
+**Rhythmo** has two main components: a **Go CLI** application and a **Spring Boot API**. They interact via Hypertext Transfer Protocol (HTTP) requests.
 
-The Go Command-line interface (CLI) communicates with the Spring Boot Application Programming Interface (API) by making Representational State Transferful (RESTful) requests to the endpoints exposed by the Spring Boot server. These requests can be used to fetch, create, update or delete resources like "Habits" in the application.
+The Go command-line interface (CLI) communicates with the Spring Boot application programming interface (API) by making Representational State Transfer (REST) requests to its endpoints. These requests fetch, create, update and delete habits.
 
 ### Go CLI
-- The Go CLI uses the `pgx` package for PostgreSQL connections and the `net/http` package for making HTTP requests to the Spring Boot API.
 
-- HTTP requests are sent to the Spring Boot API for actions such as creating or updating habits.
-
-- The Go CLI can also send GET requests to retrieve habits based on specific parameters such as user ID or category.
+- It uses the `net/http` package to send requests to the Spring Boot API when `API_URL` is set.
+- It uses the `pgx` package to connect directly to PostgreSQL when `API_URL` is empty.
 
 ### Spring Boot API
-- The Spring Boot application exposes RESTful API endpoints, which can handle HTTP requests from the Go CLI.
 
-- The API is built with Spring Boot, using controllers to manage routes and services to handle business logic.
+- Controllers manage the routes and services handle the business logic.
+- It uses **JPA** and **PostgreSQL** to store the habits.
 
-- The API uses **JPA** and **PostgreSQL** to manage the Habit entities and data persistence.
-
-The data exchange between the Go CLI and the Spring Boot API follows the **JSON format**, making it easy to send and receive structured data.
+The data exchanged between them is in **JSON format**.
 
 ## How to run both sides
 
-### 1. Running the Go CLI
-Please ensure that you have **Go** installed on your system. To run the Go CLI, follow these steps:
+You need Go, a JDK and Docker. See [Requirements](/README.md#requirements).
 
-- Clone the Go repository:
-  ```bash
-  git clone https://github.com/Sherida101/Rhytmo.git
-  cd Rhythmo
+### 1. Set up the project
+
+```bash
+git clone https://github.com/ASPTechInc/Rhythmo.git
+cd Rhythmo
+cp .env.example .env
+./scripts/start-db.sh
 ```
-Set up your environment by creating a .env file containing your PostgreSQL database credentials:
+
+`.env` holds the database settings and the address of the web application. To use your PostgreSQL server, change these values:
 
 ```bash
 DB_USER=<your_db_user>
@@ -51,97 +49,62 @@ DB_PORT=<your_db_port>
 DB_NAME=<your_db_name>
 ```
 
-**Install the necessary Go dependencies**
+### 2. Run the Spring Boot API
 
 ```bash
-go mod tidy
+cd web
+./mvnw spring-boot:run
 ```
 
-**Run the Go CLI**
+It starts at `http://localhost:8080`. It reads the same `DB_*` names from environment variables and its default values match the Docker database.
+
+### 3. Run the Go CLI
+
+In another terminal, from the project folder:
 
 ```bash
-go run main.go
+cd cli
+go run . list
 ```
 
-### 2. Running the Spring Boot API
-Please Ensure that you have Java and Maven installed on your system. To run the Spring Boot API, follow these steps:
+## How they are connected
 
-**Clone the Spring Boot repository**
+| Request                   | What it does     | CLI command |
+| ------------------------- | ---------------- | ----------- |
+| `GET /api/habits`         | Get all habits   | `list`      |
+| `POST /api/habits`        | Create a habit   | `add`       |
+| `PUT /api/habits/1`       | Change a habit   | `edit`      |
+| `PUT /api/habits/1/done`  | Mark it as done  | `done`      |
+| `DELETE /api/habits/1`    | Delete a habit   | `delete`    |
+
+The [API documentation](api.md) lists every endpoint. Both sides use the same PostgreSQL database, so they show the same habits.
+
+## Example
+
+Add a habit with the CLI:
 
 ```bash
-git clone https://github.com/Sherida101/Rhythmo.git
-cd Rhythmo
+$ go run . add "Exercise" --category Health
+Added [5] Exercise
 ```
 
-**Set up the PostgreSQL database connection in the application.properties or application.yml file**
+The CLI sends this request:
 
 ```bash
-spring.datasource.url=jdbc:postgresql://localhost:5432/<your_db_name>
-spring.datasource.username=<your_db_user>
-spring.datasource.password=<your_db_password>
+curl -X POST http://localhost:8080/api/habits -H "Content-Type: application/json" \
+  -d '{"name": "Exercise", "category": "Health"}'
 ```
 
-**Build and run the Spring Boot application**
-
-```bash
-mvn clean install
-mvn spring-boot:run
-```
-
-This will start the Spring Boot application on port 8080 by default. You can access the API at `http://localhost:8080`.
-
-## How they are connected (URL, ports, formats)
-- Go CLI communicates with Spring Boot API using HTTP requests.
-
-- Spring Boot API URL: http://localhost:8080
-
-    - Example endpoints:
-
-        - GET /habits - Retrieve all habits
-
-        - POST /habits - Create a new habit
-
-        - PUT /habits/{id} - Update a habit
-
-        - DELETE /habits/{id} - Delete a habit
-
-- The Go CLI makes requests to these endpoints with data formatted as JSON.
-
-- Both sides use PostgreSQL for persistent storage, ensuring the data is stored and shared between the two applications.
-
-**Example of a Go CLI request**
-
-```go
-resp, err := http.Post("http://localhost:8080/habits", "application/json", bytes.NewBuffer(jsonData))
-```
-**Example of a Spring Boot API response**
+The API answers with the new habit. Some fields are left out here:
 
 ```json
 {
-  "id": 1,
+  "id": 5,
   "name": "Exercise",
   "category": "Health",
-  "status": "Active",
-  "createdAt": "2025-04-21T12:00:00Z"
+  "status": "active",
+  "frequency": "daily",
+  "streak": 0,
+  "done": false
 }
 ```
-
-## Screenshots or terminal output
-
-1. **Example Output from Go CLI**
-```bash
-$ go run main.go
-Successfully created habit: Exercise
-Habit ID: 1
-Status: Active
-```
-
-2. **Example Output from Spring Boot API**
-
-```bash
-$ mvn spring-boot:run
-2025-04-21 12:00:00.000  INFO 12345 --- [           main] c.r.a.RhythmoApplication                : Started RhythmoApplication in 5.678 seconds (JVM running for 6.234)
-2025-04-21 12:00:10.123  INFO 12345 --- [io-8080-exec-1] c.r.a.controller.HabitController        : Created habit with ID 1
-```
-
-This shows the Go CLI successfully communicating with the Spring Boot API and creating a new habit.

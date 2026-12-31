@@ -1,0 +1,13 @@
+{
+  "name": "rhythmo-dev",
+  "description": "Git hooks for Rhythmo. Not needed to run the CLI or web application.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "prepare": "husky",
+    "verify": "make verify"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

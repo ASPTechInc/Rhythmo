@@ -1,0 +1,63 @@
+# Runs a published release of Rhythmo with a separate PostgreSQL database.
+# Nothing is built, so only this file and init.sql are needed, both in the same folder.
+#
+# 1. Create a file called .env next to this one:
+#      DB_PASSWORD=<choose a long password made of letters and numbers>
+#      TZ=Europe/London
+#    TZ is your time zone. It decides when a new day starts for streaks.
+#
+# 2. Start it, then open http://localhost:8080:
+#      docker compose -f docker-compose.release.yaml up -d
+#
+# Update it:   docker compose -f docker-compose.release.yaml pull, then step 2 again
+# Stop it:     docker compose -f docker-compose.release.yaml down
+#              (adding --volumes also deletes all habits)
+#
+# There is no sign-in, so only this computer can connect. To let other devices on a network you
+# trust connect, add RHYTHMO_ADDRESS=0.0.0.0 to .env. If you open Rhythmo with a domain name, such as
+# habits.example.com, add ALLOWED_HOSTS=habits.example.com too.
+
+name: rhythmo-release
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rhythmo_user
+      # Only used the first time. Changing it later does not change the database's password.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Add DB_PASSWORD to the .env file}
+      POSTGRES_DB: rhythmo_db
+    volumes:
+      - db_data:/var/lib/postgresql
+      - type: bind
+        source: ./init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+        read_only: true
+        bind:
+          create_host_path: false # Stop with an error if init.sql is missing
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rhythmo_user -d rhythmo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: ghcr.io/asptechinc/rhythmo:${RHYTHMO_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: rhythmo_user
+      DB_PASSWORD: ${DB_PASSWORD:?Add DB_PASSWORD to the .env file}
+      DB_NAME: rhythmo_db
+      TZ: ${TZ:-UTC}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+    ports:
+      - "${RHYTHMO_ADDRESS:-127.0.0.1}:${RHYTHMO_PORT:-8080}:8080"
+
+volumes:
+  db_data:

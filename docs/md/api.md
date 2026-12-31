@@ -1,157 +1,120 @@
 # Rhythmo — Build better habits with rhythm
 
-📦 **File:** [api.md](https://github.com/Sherida101/Rhythmo/docs/md/api.md)
+**File:** [api.md](https://github.com/ASPTechInc/Rhythmo/blob/main/docs/md/api.md)
 
-🔗 Repo: [https://github.com/Sherida101/Rhythmo](https://github.com/Sherida101/Rhythmo)
+Repo: [https://github.com/ASPTechInc/Rhythmo](https://github.com/ASPTechInc/Rhythmo)
 
 ---
 
-# 📡 Rhythmo REST API
+# Rhythmo REST API
 
 This is the REST API for the Rhythmo Spring Boot backend. It exposes endpoints to manage user habits.
 
-## 🔗 Base URL
+## Base URL
 
 ```bash
 http://localhost:8080/api/habits
 ```
 
-To set the base API URL using flags or a config file:
+The CLI takes the address without `/api/habits`, from `API_URL` or a flag:
 
 ```bash
-./habit-cli --api=http://localhost:8080/api/habits
+go run . list --api http://localhost:8080
 ```
 ---
 
-## 📘 Endpoints
+## Endpoints
 
-### 🧾 Get All Users
+| Method and path                       | What it does                                                       |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| **GET** `/api/habits`                 | Get all habits                                                     |
+| **GET** `/api/habits/{id}`            | Get one habit                                                      |
+| **GET** `/api/habits/name/{name}`     | Get the first habit with this name                                 |
+| **GET** `/api/habits/category/{name}` | Get the habits in a category                                       |
+| **GET** `/api/habits/status/{status}` | Get habits that are `active`, `paused`, `completed` or `abandoned` |
+| **POST** `/api/habits`                | Create a habit. Answers `201 Created`                              |
+| **POST** `/api/habits/import`         | Add the habits from a [backup file](backup-format.md)              |
+| **PUT** `/api/habits/{id}`            | Change a habit. Fields you leave out keep their value              |
+| **PUT** `/api/habits/{id}/done`       | Mark a habit as done today or add `?date=2026-12-30`               |
+| **DELETE** `/api/habits/{id}`         | Delete a habit. Answers `204 No Content`                           |
+| **GET** `/api/updates`                | Ask GitHub whether there is a newer version of Rhythmo             |
 
-**GET** `/api/users`
+### Habit
 
-**Example**
-``curl http://localhost:8080/api/users``
-
-**Response**
 ```json
-[
-  {
-    "id": 1,
-    "name": "Jane Doe",
-    "email": "jane.doe@example.com",
-    "password": "hashed_password",
-    "createdAt": "2025-04-17",
-    "updatedAt": "2025-04-17",
-    "lastLogin": "2025-04-17"
-  }
-]
-```
-
-### 🧾 Get All Habits
-
-**GET** `/api/habits`
-
-**Example**
-
-``curl http://localhost:8080/api/habits``
-
-**Response**
-```json
-[
-  {
-    "id": 1,
-    "name": "Read Book",
-    "lastDone": "2025-04-17",
-    "streak": 4
-  }
-]
-```
-
-### ➕ Create Habit
-
-**POST** `/api/habits`
-
-**Example**
-
-``curl http://localhost:8080/api/habits -X POST -H "Content-Type: application/json" -d '{"name": "Exercise", "lastDone": "2025-04-18", "streak": 1}'``
-
-**Request Body**
-```json
-[
-  {
-  "name": "Exercise",
-  "lastDone": "2025-04-18",
-  "streak": 1
- }
-]
-```
-
-**Response**
-```json
-
 {
-  "id": 2,
+  "id": 1,
   "name": "Exercise",
-  "lastDone": "2025-04-18",
-  "streak": 1
+  "description": "Stay fit and healthy!",
+  "category": "Fitness",
+  "priority": "Medium",
+  "status": "active",
+  "frequency": "weekly",
+  "reminder": "07:00:00",
+  "startDate": "2026-09-15",
+  "endDate": null,
+  "lastDone": "2026-12-30",
+  "streak": 3,
+  "done": true,
+  "createdAt": "2026-09-15T08:00:00",
+  "updatedAt": "2026-12-30T10:00:00"
 }
 ```
 
-### ✏️ Update Habit
+- `streak` counts the days, weeks (from Monday) or months in a row, depending on `frequency`. It is 0 once a whole one has been missed.
+- `done` is true when the habit has been done in the current day, week or month.
+- `id`, `done`, `createdAt` and `updatedAt` are set by the server.
 
-**PUT** `/api/habits/{id}`
+### Create a habit
 
-**Example**
+Only `name` is required. `frequency` can be `daily` (the default), `weekly` or `monthly`, `priority` can be `low`, `medium` or `high` and a new `category` is created if needed.
 
-``curl http://localhost:8080/api/habits/1 -X PUT -H "Content-Type: application/json" -d '{"name": "Exercise", "lastDone": "2025-04-19", "streak": 2}'``
-
-**Request Body**
-```json
-[
-  {
-  "name": "Exercise",
-  "lastDone": "2025-04-19",
-  "streak": 2
- }
-]
+```bash
+curl -X POST http://localhost:8080/api/habits -H "Content-Type: application/json" \
+  -d '{"name": "Exercise", "frequency": "weekly", "category": "Fitness"}'
 ```
 
-### ❌ Delete Habit
+### Mark a habit as done
 
-**DELETE** `/api/habits/{id}`
+```bash
+curl -X PUT http://localhost:8080/api/habits/1/done
+```
 
-**Example**: ``curl http://localhost:8080/api/habits/1 -X DELETE``
+The date cannot be in the future or before the last completion.
 
-**Response**
+### Check for updates
 
 ```json
-204 No Content
+{ "current": "1.0.0", "latest": "1.1.0", "available": true, "url": "https://github.com/ASPTechInc/Rhythmo/releases/tag/v1.1.0" }
+```
+
+GitHub's answer is kept for an hour. Rhythmo answers `502 Bad Gateway` if GitHub cannot be reached. A web application built with `NO_UPDATES=1` does not have this endpoint.
+
+### Errors
+
+Errors are JSON with a `detail` message:
+
+```json
+{ "status": 404, "title": "Not Found", "detail": "No habit has the ID 99." }
 ```
 ---
 
-## 🔐 Future Improvements
-### 🛠️ Core Functionality (Foundation)
+## Future improvements
+### Core Functionality (Foundation)
 
 - **Data Management**
-  - Store data in PostgreSQL
-  - Use JPA (Hibernate) for models
-
-  - Add validation methods to ensure that the habit data is valid (e.g., check if the name is not empty, the frequency is valid, etc.)
-
-  - Add methods to convert the habit to a DTO (Data Transfer Object) for API responses or to a different format for storage in a different database
+  - Keep a history of completions, so that a missed day can be filled in later
 
 - **User Management**
   - Spring Security for authentication (JWT or session)
   - User-specific habits
 
 - **Habit Tracking**
-  - Handle user interactions, such as marking a habit as done, skipping a habit, etc.
-  - Calculate progress, check if a habit is due, etc.
-  - Handle habit history, such as tracking the progress over time, tracking the streak, etc.
+  - Skip a habit without losing its streak
 
 ---
 
-### 📈 Enhanced User Experience (Growth)
+### Enhanced User Experience (Growth)
 
 - **Analytics & Visualisation**
   - Habit completion history
@@ -170,7 +133,7 @@ To set the base API URL using flags or a config file:
 
 ---
 
-### 🚀 Expansion & Engagement (Scaling)
+### Expansion & Engagement (Scaling)
 
 - **Gamification & Social Features**
   - Handle habit gamification, such as adding points for completing a habit, adding badges for completing a habit, etc.
@@ -185,29 +148,18 @@ To set the base API URL using flags or a config file:
 
 - **Integration & Synchronisation**
   - Handle habit synchronisation, such as syncing a habit with a calendar, syncing a habit with a task manager, etc.
-  - Handle habit integration, such as integrating a habit with a fitness tracker, integrating a habit with a health app, etc.
+  - Handle habit integration, such as integrating a habit with a fitness tracker, integrating a habit with a health application, etc.
 
 ---
 
-### 📱 Platform Expansion (Future Development)
+### Platform Expansion (Future Development)
 - **Mobile Development**
-  - Build a mobile app later using Kotlin or Flutter and sync with backend
+  - Build a mobile application later using Kotlin or Flutter and sync with backend
 
 - **Feature Expansion**
-  - Expansion from habits to lifestyle, journaling, routines, etc.
+  - Expansion from habits to lifestyle, journalling, routines, etc.
 
 - **Performance Enhancements**
   - Add concurrency later to process multiple habits or reminders.
 
 ---
-
-### Front end
-- Add/Edit/Delete Habits
-- Mark as done
-- View streaks visually
-
-### Planned endpoints
-- Fetch all habits from the server
-- Post new habits
-- Mark habits as done
-- Push/pull sync logic

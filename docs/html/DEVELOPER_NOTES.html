@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>Developer Notes | Rhythmo Documentation</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px; max-width: 800px; }
+    code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
+    pre code { display: block; padding: 10px; overflow-x: auto; }
+    h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+<h1 id="developer-notes">Developer notes</h1>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#foss-and-privacy-principles">FOSS and privacy
+principles</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#useful-commands-for-developers">Useful commands for
+developers</a></li>
+<li><a href="#git-hooks">Git hooks</a></li>
+<li><a href="#using-a-different-github-account-from-vs-code">Using a
+different GitHub account from VS Code</a></li>
+<li><a href="#upgrading-dependencies">Upgrading dependencies</a></li>
+<li><a href="#updating-version-notes">Updating version notes</a></li>
+<li><a href="#releasing-the-application">Releasing the
+application</a></li>
+<li><a href="#building-without-updates">Building without
+updates</a></li>
+<li><a href="#publishing-the-website">Publishing the website</a></li>
+<li><a href="#updating-the-screenshots">Updating the
+screenshots</a></li>
+<li><a href="#updating-the-html-documentation">Updating the HTML
+documentation</a></li>
+<li><a href="#testing-github-workflows-locally">Testing GitHub workflows
+locally</a></li>
+<li><a href="#stop-tracking-files-in-git">Stop tracking files in
+Git</a></li>
+<li><a href="#convert-mp4-to-gif">Convert MP4 to GIF</a></li>
+</ul>
+<hr />
+<h2 id="overview">Overview</h2>
+<p>This document covers the day-to-day tasks needed to work on and
+release Rhythmo. It complements the <a href="https://github.com/ASPTechInc/Rhythmo/blob/main/README.md">README</a> and
+<a href="https://github.com/ASPTechInc/Rhythmo/blob/main/CONTRIBUTING.md">CONTRIBUTING</a>.</p>
+<hr />
+<h2 id="foss-and-privacy-principles">FOSS and privacy principles</h2>
+<p>Keep these properties when changing Rhythmo:</p>
+<ul>
+<li><strong>No tracking</strong> Do not add analytics, crash reporting
+or adverts.</li>
+<li><strong>No proprietary code</strong> Every dependency that is
+shipped must have a free and open-source licence.
+<code>make audit</code> checks this and so does CI.</li>
+<li><strong>User-controlled data</strong> Habits stay in the database
+the user configures.</li>
+<li><strong>Open data</strong> Everything a user enters must be included
+in the <a href="backup-format.html">backup format</a>. When you add a
+field to habits, add it there and to the import code in Java, Go and
+JavaScript.</li>
+<li><strong>Private backups</strong> Encryption happens in the browser
+or CLI. Never send a backup's password to the server.
+<code>cli/model/testdata</code> has a file from each, which both must
+still open after a change.</li>
+<li><strong>No other websites</strong> The web page must not load
+anything from elsewhere and only <strong>Source code</strong> and
+<strong>Report a problem</strong> link to another website.
+<code>make test-browser</code> checks this.</li>
+<li><strong>Clear licensing</strong> The repository follows the <a
+href="https://reuse.software">REUSE specification</a>. Run
+<code>reuse lint</code> after adding files that come from elsewhere and
+record their licence in <a href="https://github.com/ASPTechInc/Rhythmo/blob/main/REUSE.toml">REUSE.toml</a>.</li>
+</ul>
+<hr />
+<h2 id="architecture">Architecture</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cli/cmd/</code></td>
+<td>Cobra commands</td>
+</tr>
+<tr>
+<td><code>cli/api/</code></td>
+<td>Calls the REST API at <code>API_URL</code></td>
+</tr>
+<tr>
+<td><code>cli/db/</code></td>
+<td>Reads and writes PostgreSQL directly</td>
+</tr>
+<tr>
+<td><code>web/src/main/java/com/rhythmo/app/controller/</code></td>
+<td>Pages, REST endpoints and error pages</td>
+</tr>
+<tr>
+<td><code>web/src/main/java/com/rhythmo/app/service/</code></td>
+<td>Habit logic</td>
+</tr>
+<tr>
+<td><code>web/src/main/java/com/rhythmo/app/repository/</code></td>
+<td>Spring Data JPA queries</td>
+</tr>
+<tr>
+<td><code>web/src/main/resources/</code></td>
+<td>Web page, styles, scripts and settings</td>
+</tr>
+<tr>
+<td><code>scripts/init.sql</code></td>
+<td>Creates the tables, priorities and categories</td>
+</tr>
+<tr>
+<td><code>scripts/sample-data.sql</code></td>
+<td>Sample user and habits for development</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="architecture.html">architecture.md</a> for the folder
+layout.</p>
+<p>The streak rules are in <code>web/.../model/Streaks.java</code>,
+<code>cli/model/streak.go</code> and
+<code>web/pages/local-store.js</code>, because the CLI and the public
+website work without the web application. Change all three and their
+tests together.</p>
+<p><code>make db</code> and VS Code use the container and volume called
+<code>rhythmo_dev_db</code>. Docker Compose has a separate database, so
+the two do not share habits. Both use port 5433, so run one at a
+time.</p>
+<p>The web application has a Maven build and a Gradle build.
+<strong>Maven is the main one</strong>: the Makefile, Docker, CI and
+releases use it. When you change a dependency in
+<code>web/pom.xml</code>, make the same change in
+<code>web/build.gradle</code>.</p>
+<hr />
+<h2 id="useful-commands-for-developers">Useful commands for
+developers</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make verify</code></td>
+<td>Go formatting and vet checks, then Go and Java tests</td>
+</tr>
+<tr>
+<td><code>make lint</code></td>
+<td>Go formatting and vet checks only</td>
+</tr>
+<tr>
+<td><code>make test-cli</code></td>
+<td>Go tests only</td>
+</tr>
+<tr>
+<td><code>make test-web</code></td>
+<td>Java build and tests only</td>
+</tr>
+<tr>
+<td><code>make test-browser</code></td>
+<td>Website tests in Chrome or Chromium</td>
+</tr>
+<tr>
+<td><code>make test-db</code></td>
+<td>CLI and web application tests on a temporary PostgreSQL</td>
+</tr>
+<tr>
+<td><code>make test-all</code></td>
+<td><code>verify</code> and the two above</td>
+</tr>
+<tr>
+<td><code>make notices</code></td>
+<td>Collect third-party licences for a release</td>
+</tr>
+<tr>
+<td><code>make audit</code></td>
+<td>Licence check for shipped dependencies</td>
+</tr>
+<tr>
+<td><code>make vulnerabilities</code></td>
+<td>Look for known vulnerabilities in the CLI and Go</td>
+</tr>
+<tr>
+<td><code>make db</code></td>
+<td>Start only the database</td>
+</tr>
+<tr>
+<td><code>docker compose down --volumes</code></td>
+<td>Stop Compose and <strong>delete its database</strong></td>
+</tr>
+<tr>
+<td><code>reuse lint</code></td>
+<td>Check that every file has licence information</td>
+</tr>
+</tbody>
+</table>
+<h3 id="memory-use">Memory use</h3>
+<p>These limits stop Java tools from taking most of the computer's
+memory. Raise the <code>-Xmx</code> value if one of them reports
+<code>OutOfMemoryError</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.vscode/settings.json</code></td>
+<td>VS Code's Java extension, with <code>java.jdt.ls.vmargs</code></td>
+</tr>
+<tr>
+<td><code>.vscode/launch.json</code></td>
+<td>The web application when started from VS Code</td>
+</tr>
+<tr>
+<td><code>web/gradle.properties</code></td>
+<td>Gradle, which also stops after 10 idle minutes</td>
+</tr>
+<tr>
+<td><code>web/.mvn/jvm.config</code></td>
+<td>Maven</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="git-hooks">Git hooks</h2>
+<p><code>npm install</code> sets up <a
+href="https://typicode.github.io/husky/">husky</a>.</p>
+<ul>
+<li><code>.husky/pre-commit</code> checks staged files for whitespace
+errors, then checks the Go code or compiles the Java code if either has
+changed.</li>
+<li><code>.husky/pre-push</code> runs <code>make verify</code>.</li>
+</ul>
+<p>In an emergency, skip them with <code>git commit --no-verify</code>
+or <code>git push --no-verify</code>. CI still runs every check.</p>
+<hr />
+<h2 id="using-a-different-github-account-from-vs-code">Using a different
+GitHub account from VS Code</h2>
+<p>The GitHub CLI (<code>gh</code>) and VS Code store their logins
+separately, so <code>gh</code> and Git can use one account while VS Code
+stays signed in to another.</p>
+<ol type="1">
+<li><p>In your browser, sign in to GitHub as the account that has access
+to this repository. Then log in with <code>gh</code> and make Git use
+that login:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> auth login <span class="at">--hostname</span> github.com <span class="at">--git-protocol</span> https <span class="at">--web</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> auth setup-git</span></code></pre></div></li>
+<li><p>Check the account. The remote should start with
+<code>https://github.com/</code>; with <code>git@github.com:</code>,
+your SSH key decides the account instead.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> auth status</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> remote <span class="at">-v</span></span></code></pre></div></li>
+<li><p>Set the commit author for this repository only, because logging
+in does not change it:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config user.name <span class="st">&quot;Your Name&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config user.email <span class="st">&quot;you@example.com&quot;</span></span></code></pre></div></li>
+</ol>
+<p>If Git still uses the wrong account:</p>
+<ul>
+<li><p><strong>VS Code supplies a separate login:</strong> add these to
+your VS Code <em>user</em> settings (not <code>.vscode/</code>) and open
+a new terminal. Extensions stay signed in.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;github.gitAuthentication&quot;</span><span class="er">:</span> <span class="kw">false</span><span class="er">,</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;git.terminalAuthentication&quot;</span><span class="er">:</span> <span class="kw">false</span></span></code></pre></div></li>
+<li><p><strong>A token overrides <code>gh</code>:</strong> if
+<code>gh auth status</code> mentions <code>GH_TOKEN</code> or
+<code>GITHUB_TOKEN</code>, run <code>unset GH_TOKEN GITHUB_TOKEN</code>
+and remove it from your shell's startup file.</p></li>
+<li><p><strong><code>gh</code> has several accounts:</strong> choose one
+with <code>gh auth switch --user USERNAME</code>.</p></li>
+</ul>
+<hr />
+<h2 id="upgrading-dependencies">Upgrading dependencies</h2>
+<p>Dependabot opens pull requests for new versions each week. To upgrade
+by hand:</p>
+<h3 id="go-cli">Go CLI</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cli</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> get <span class="at">-u</span> ./...</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> get toolchain@patch  <span class="co"># Security fixes for Go itself</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> mod tidy</span></code></pre></div>
+<p>Releases are built with the <code>toolchain</code> version in
+<code>cli/go.mod</code>. Dependabot does not update it, but the weekly
+audit workflow fails when it has a known vulnerability.</p>
+<h3 id="web-application">Web application</h3>
+<p>Change the <code>spring-boot-starter-parent</code> version in
+<code>web/pom.xml</code> and the <code>org.springframework.boot</code>
+version in <code>web/build.gradle</code>. Spring Boot chooses compatible
+versions of its dependencies, so do not set those yourself. Read the
+Spring Boot release notes before moving to a new major version.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> web</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Upgrade the build tools</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./mvnw</span> wrapper:wrapper <span class="at">-Dmaven</span><span class="op">=&lt;</span>version<span class="op">&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./gradlew</span> wrapper <span class="at">--gradle-version</span> <span class="op">&lt;</span>version<span class="op">&gt;</span></span></code></pre></div>
+<h3 id="postgresql">PostgreSQL</h3>
+<p>A new major version of PostgreSQL cannot read data files from an
+older one. Back up the database with <code>pg_dump</code> before
+changing the image version in <code>docker-compose.yaml</code>, then
+restore it into a new volume.</p>
+<p>Run <code>make verify</code> and <code>make audit</code> after any
+upgrade.</p>
+<hr />
+<h2 id="updating-version-notes">Updating version notes</h2>
+<ol type="1">
+<li><p>In <a href="https://github.com/ASPTechInc/Rhythmo/blob/main/CHANGELOG.md">CHANGELOG.md</a>, add the new version
+above the last one, with a heading in this form:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># [v1.1.0](https://github.com/ASPTechInc/Rhythmo/tree/v1.1.0) (2027-01-31)</span></span></code></pre></div></li>
+<li><p>Commit it before pushing the tag. Releases take their version
+number from the tag, so there is no other number to change.</p></li>
+</ol>
+<p>The application shows this file under <strong>Settings &gt; What's
+new</strong>, using <code>static/markdown.js</code>. Keep to headings,
+paragraphs, lists, bold, code and links, because it does not understand
+tables or images. <code>PRIVACY_POLICY.md</code> is shown in the same
+way.</p>
+<hr />
+<h2 id="releasing-the-application">Releasing the application</h2>
+<p>The <a href="https://github.com/ASPTechInc/Rhythmo/blob/main/.github/workflows/release.yml">release.yml</a> workflow
+tests and builds the CLI and web application, then attaches them to a
+GitHub release. It also publishes the web application's image to GitHub
+Container Registry as <code>ghcr.io/asptechinc/rhythmo</code>. It needs
+no secrets.</p>
+<p>Use three-part version numbers, such as <code>v1.0.0</code>. The
+image gets the tags <code>1.0.0</code>, <code>1.0</code> and
+<code>latest</code>. Pre-releases such as <code>v1.1.0-beta.1</code> do
+not change <code>latest</code>.</p>
+<p><strong>After the first release:</strong> GitHub makes new images
+private. On the organisation's <strong>Packages</strong> page, open
+<strong>rhythmo &gt; Package settings &gt; Change visibility</strong>
+and choose <strong>Public</strong> or nobody else can download it.</p>
+<p>Push a tag that points to a commit on <code>main</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout main</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag v1.0.0</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin v1.0.0</span></code></pre></div>
+<h3 id="rebuild-an-existing-tag">Rebuild an existing tag</h3>
+<blockquote>
+<p>Replace v1.0.0 with the actual tag. Push all commits to GitHub
+first.</p>
+</blockquote>
+<p>Delete the tag on GitHub and push it again, so that GitHub sees a new
+tag:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin :refs/tags/v1.0.0</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-f</span> v1.0.0</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin v1.0.0</span></code></pre></div>
+<p>Do not do this once people have downloaded the release. Publish a new
+version instead.</p>
+<hr />
+<h2 id="building-without-updates">Building without updates</h2>
+<p>Application stores and Linux distributions, such as F-Droid and
+Debian, install updates themselves and usually do not accept
+applications that do it by themselves. <code>NO_UPDATES=1</code> leaves
+the whole feature out of the program, rather than hiding it:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> web build-cli pages NO_UPDATES=1</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Without <code>make</code></th>
+<th>What is left out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI</td>
+<td><code>go build -tags noupdate</code></td>
+<td><code>cli/update/</code> and <code>cli/cmd/update.go</code></td>
+</tr>
+<tr>
+<td>Web application</td>
+<td><code>./mvnw package -DnoUpdates</code></td>
+<td><code>UpdateController.java</code> and
+<code>static/updates.js</code></td>
+</tr>
+<tr>
+<td>With Gradle</td>
+<td><code>./gradlew build -PnoUpdates</code></td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Website</td>
+<td><code>NO_UPDATES=1 ./scripts/build-pages.sh</code></td>
+<td><code>updates.js</code></td>
+</tr>
+</tbody>
+</table>
+<p>Go files for this feature start with
+<code>//go:build !noupdate</code>. CI tests both kinds of build.</p>
+<hr />
+<h2 id="publishing-the-website">Publishing the website</h2>
+<p>GitHub Pages only serves files, so it cannot run Spring Boot or
+PostgreSQL. <code>scripts/build-pages.sh</code> copies the web
+application's page and adds <code>web/pages/local-store.js</code>, which
+keeps habits in the browser and <code>web/pages/lock.js</code>, which
+can protect them with a password. The <a
+href="https://github.com/ASPTechInc/Rhythmo/blob/main/.github/workflows/pages.yml">pages.yml</a> workflow publishes the
+result at <a
+href="https://asptechinc.github.io/Rhythmo/">https://asptechinc.github.io/Rhythmo/</a>
+when those files change on <code>main</code>.</p>
+<p><strong>Set up once:</strong> in the repository's <strong>Settings
+&gt; Pages</strong>, set <strong>Source</strong> to <strong>GitHub
+Actions</strong>.</p>
+<p>To try the website locally at <code>http://localhost:8000</code>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> pages</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8000 <span class="at">--bind</span> 127.0.0.1 <span class="at">--directory</span> dist/pages</span></code></pre></div>
+<h3 id="using-your-domain">Using your domain</h3>
+<p>Browsers keep storage separate for each domain, but every project at
+<code>asptechinc.github.io</code> shares one. A separate domain keeps
+Rhythmo's habits away from the other projects. For
+<code>rhythmo.example.com</code>:</p>
+<ol type="1">
+<li>In <strong>Settings &gt; Pages</strong> of this repository, set
+<strong>Custom domain</strong> to <code>rhythmo.example.com</code>.</li>
+<li>Where the domain is registered, add a <code>CNAME</code> record for
+<code>rhythmo</code> that points to
+<code>asptechinc.github.io</code>.</li>
+<li>When GitHub has checked it, turn on <strong>Enforce HTTPS</strong>.
+Offline use and encryption need it.</li>
+<li>Replace the old address in <code>README.md</code>,
+<code>CHANGELOG.md</code>, <code>PRIVACY_POLICY.md</code>,
+<code>SECURITY.md</code>, this file and <code>pages.yml</code>.</li>
+</ol>
+<p>The website itself needs no changes, because its links are relative.
+Habits do not move to the new address by themselves: visitors must
+export a backup first and import it there.</p>
+<hr />
+<h2 id="updating-the-screenshots">Updating the screenshots</h2>
+<p>Retake them when the web page or the CLI's output changes:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> screenshots</span></code></pre></div>
+<p>This runs the website, REST API and CLI with example habits in a
+temporary database and replaces every image in
+<code>assets/screenshots</code>. It needs Docker, <code>jq</code>,
+Node.js 22 and Chrome or Chromium and port 8080 must be free. The
+commands and example habits are in <code>scripts/screenshots.mjs</code>.
+If you add an image, add it to the README too.</p>
+<hr />
+<h2 id="updating-the-html-documentation">Updating the HTML
+documentation</h2>
+<p>The files in <code>docs/html/</code> are generated from
+<code>docs/md/</code> with <a href="https://pandoc.org/">pandoc</a>. Run
+this after changing the guides:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install pandoc</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/md-to-html.sh</span> docs/md docs/html</span></code></pre></div>
+<hr />
+<h2 id="testing-github-workflows-locally">Testing GitHub workflows
+locally</h2>
+<p><a
+href="https://github.com/nektos/act"><strong><code>act</code></strong></a>
+runs your <code>.github/workflows/</code> files locally inside Docker
+containers, without pushing to GitHub or using Actions minutes.</p>
+<h3 id="installation">Installation</h3>
+<ul>
+<li><strong>macOS (Homebrew)</strong>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install act</span></code></pre></div></li>
+<li><strong>Linux</strong>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> https://raw.githubusercontent.com/nektos/act/master/install.sh <span class="kw">|</span> <span class="fu">sudo</span> bash</span></code></pre></div></li>
+<li><strong>Windows (Chocolatey / Scoop)</strong>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">choco</span> install act</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">scoop</span> install act</span></code></pre></div></li>
+</ul>
+<p><code>act</code> needs Docker. See <a
+href="docker-setup.html">docker-setup.md</a>, including how to run it
+without <code>sudo</code>.</p>
+<h3 id="common-commands">Common commands</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># List all jobs</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">act</span> <span class="at">-l</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run one CI job as for a pull request</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">act</span> pull_request <span class="at">-j</span> cli <span class="at">-W</span> .github/workflows/ci.yml</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">act</span> pull_request <span class="at">-j</span> web <span class="at">-W</span> .github/workflows/ci.yml</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Dry run of the release workflow (shows steps without executing them)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="ex">act</span> push <span class="at">-n</span> <span class="at">-W</span> .github/workflows/release.yml</span></code></pre></div>
+<p>If a job needs a GitHub token, put
+<code>GITHUB_TOKEN=&lt;github-personal-access-token&gt;</code> in a file
+called <code>.secrets</code> in the project root and add
+<code>--secret-file .secrets</code>. Git ignores this file.</p>
+<hr />
+<h2 id="stop-tracking-files-in-git">Stop tracking files in Git</h2>
+<p>The command
+<code>git rm -r --cached &lt;name-of-file-or-directory&gt;</code>
+removes a file or folder from Git without deleting it from your
+computer. Run it in the project root.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># e.g. stop tracking build output that was committed by mistake</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> rm <span class="at">-r</span> <span class="at">--cached</span> web/target/</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Stop tracking web/target/&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="convert-mp4-to-gif">Convert MP4 to GIF</h2>
+<p>Useful for showing the CLI in the README.</p>
+<h3 id="install-ffmpeg-and-gifsicle">Install ffmpeg and gifsicle</h3>
+<ul>
+<li>Linux (Ubuntu/Debian):
+<code>sudo apt update &amp;&amp; sudo apt install ffmpeg gifsicle</code></li>
+<li>macOS: <code>brew install ffmpeg gifsicle</code></li>
+<li>Windows: install with <code>winget install ffmpeg</code> or download
+from <a href="https://ffmpeg.org/">ffmpeg.org</a></li>
+</ul>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ffmpeg</span> <span class="at">-i</span> input.mp4 <span class="at">-vf</span> <span class="st">&quot;fps=15,scale=720:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse&quot;</span> output.gif</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Lossy compression</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gifsicle</span> <span class="at">-O3</span> <span class="at">--lossy</span><span class="op">=</span>80 output.gif <span class="at">-o</span> optimised.gif</span></code></pre></div>
+<h3 id="insert-the-gif-in-readmemd">Insert the GIF in README.md</h3>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> align</span><span class="op">=</span><span class="st">&quot;center&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">img</span><span class="ot"> src</span><span class="op">=</span><span class="st">&quot;optimised.gif&quot;</span><span class="ot"> width</span><span class="op">=</span><span class="st">&quot;600&quot;</span><span class="ot"> alt</span><span class="op">=</span><span class="st">&quot;Rhythmo demo&quot;</span><span class="ot"> </span><span class="dt">/&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span></code></pre></div>
+</body></html>

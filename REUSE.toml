@@ -1,0 +1,33 @@
+# Licensing information for files that cannot carry an SPDX header (JSON, images, store
+# metadata) or where a header would be noise (Markdown, config). Headers inside files take
+# precedence. See https://reuse.software and run `reuse lint` to check.
+version = 1
+SPDX-PackageName = "Rhythmo"
+SPDX-PackageSupplier = "ASPTechnologies Incorporation"
+SPDX-PackageDownloadLocation = "https://github.com/ASPTechInc/Rhythmo"
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2025-2027 ASPTechnologies Incorporation"
+SPDX-License-Identifier = "MIT"
+
+# Third-party files
+
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["web/gradlew", "web/gradlew.bat", "web/gradle/wrapper/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "The Gradle authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["web/mvnw", "web/mvnw.cmd", "web/.mvn/wrapper/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"

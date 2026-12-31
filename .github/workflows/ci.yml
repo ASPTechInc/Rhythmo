@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026-2027 ASPTechnologies Incorporation
+# SPDX-License-Identifier: MIT
+
+# CI means Continuous Integration.
+# This workflow checks, tests and builds the Go CLI and the Spring Boot web application,
+# then checks that both Docker images build.
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: Go CLI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [[ -n "$unformatted" ]]; then
+            echo "::error::Run 'gofmt -w' on: $unformatted"
+            exit 1
+          fi
+
+      - name: Check that go.mod is tidy
+        run: go mod tidy -diff
+
+      - name: Run static analysis
+        run: go vet ./...
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Test without the update feature
+        run: go vet -tags noupdate ./... && go test -tags noupdate ./cmd
+
+      - name: Build
+        run: go build -o rhythmo-cli .
+
+  web:
+    name: Spring Boot web application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Test and build
+        working-directory: web
+        run: ./mvnw -B -ntp verify
+
+      - name: Test without the update feature
+        working-directory: web
+        run: |
+          ./mvnw -B -ntp clean verify -DnoUpdates
+          ! unzip -l target/rhythmo-web-*.jar | grep -iE 'UpdateController|updates\.js'
+
+      - name: Test and build public website
+        run: |
+          node --test web/pages/*.test.js
+          ./scripts/build-pages.sh
+          node --test web/pages/browser.test.mjs
+
+      - name: Build public website without the update feature
+        run: |
+          NO_UPDATES=1 ./scripts/build-pages.sh
+          ! grep -rl 'check-updates\|src="updates' dist/pages
+
+  database:
+    name: PostgreSQL tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Test the CLI and web application with the real tables
+        run: ./scripts/test-db.sh
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build images
+        run: docker compose --profile cli build

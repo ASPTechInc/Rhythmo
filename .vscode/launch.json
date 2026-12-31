@@ -2,22 +2,57 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Rhythmo Go CLI",
-      "type": "go",
-      "request": "launch",
-      "mode": "auto",
-      "program": "${workspaceFolder}/cli",
-      "env": {},
-      "args": [],
-      "preLaunchTask": "Start PostgreSQL with Docker"
-    },
-    {
-      "name": "Run Rhythmo Spring Boot Web App",
+      "name": "Rhythmo web application",
       "type": "java",
       "request": "launch",
       "mainClass": "com.rhythmo.app.RhythmoApplication",
-      "projectName": "rhythmo-web", // Name of Java project/module
-      "args": ""
+      "vmArgs": "-Xmx384m",
+      "projectName": "rhythmo-web", // The artifactId in web/pom.xml
+      "cwd": "${workspaceFolder}/web",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "internalConsole",
+      "preLaunchTask": "Prepare web application",
+      "serverReadyAction": {
+        "pattern": "Tomcat started on port (\\d+)",
+        "uriFormat": "http://localhost:%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      // Lets other devices on the same Wi-Fi open http://<this computer's IP address>:8080.
+      // There is no sign-in, so only use it on a network you trust.
+      "name": "Rhythmo web application (open to phones on my Wi-Fi)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.rhythmo.app.RhythmoApplication",
+      "vmArgs": "-Xmx384m",
+      "projectName": "rhythmo-web",
+      "cwd": "${workspaceFolder}/web",
+      "envFile": "${workspaceFolder}/.env",
+      "env": { "SERVER_ADDRESS": "0.0.0.0" },
+      "console": "internalConsole",
+      "preLaunchTask": "Prepare web application"
+    },
+    {
+      "name": "Rhythmo CLI",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cli",
+      "cwd": "${workspaceFolder}/cli",
+      "envFile": "${workspaceFolder}/.env",
+      "env": { "API_URL": "" }, // Use the database directly, so the web application need not be running
+      "args": "${input:cliCommand}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Start PostgreSQL"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "cliCommand",
+      "type": "promptString",
+      "description": "Rhythmo command, e.g. list, add \"Read a book\", done 1, delete 1",
+      "default": "list"
     }
   ]
 }

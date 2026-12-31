@@ -1,6 +1,6 @@
 /*
  Rhythmo — Build better habits with rhythm
- https://github.com/Sherida101/Rhythmo
+ https://github.com/ASPTechInc/Rhythmo
 
  See LICENSE for copyright details.
 */

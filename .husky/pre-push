@@ -1,0 +1,2 @@
+# Full checks, the same ones CI runs. Skip in an emergency with: git push --no-verify
+make verify

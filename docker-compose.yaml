@@ -1,33 +1,43 @@
-# Docker Compose file for Rhythmo application
-# This file defines the services, networks, and volumes for the Rhythmo application
+# Docker Compose file for developing Rhythmo. It builds the images from this folder.
+# To run a published release instead, use docker-compose.release.yaml.
+# This file defines the services, networks and volumes for the Rhythmo application
 
 # To run this setup, use the following command in the root directory of the project:
-# docker-compose up -d
+# docker compose up -d
 
 # Check if the PostgreSQL container is running
-# docker-compose ps
+# docker compose ps
 
 # View logs for the PostgreSQL container
-# docker-compose logs db
+# docker compose logs postgres
 
 # Connect to PostgreSQL database
-# docker exec -it <container_name> psql -U rhythmo_user -d rhythmo_db
-version: '3.8'
+# docker exec -it rhythmo_postgres psql -U rhythmo_user -d rhythmo_db
+
+# Run a CLI command (the CLI is not started by 'up')
+# docker compose run --rm cli list
 
 services:
   postgres:
-    image: postgres:16
+    image: postgres:19-alpine
     container_name: rhythmo_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: rhythmo_user
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: password # Local development only
       POSTGRES_DB: rhythmo_db
     volumes:
-      - db_data:/var/lib/postgresql/data
-      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # PostgreSQL 18 and later keep their data in a versioned folder below this path
+      - db_data:/var/lib/postgresql
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./scripts/sample-data.sql:/docker-entrypoint-initdb.d/sample-data.sql:ro
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rhythmo_user -d rhythmo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   web:
     build:
@@ -35,9 +45,10 @@ services:
       dockerfile: ./Dockerfile
     container_name: rhythmo_web
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rhythmo_db
       SPRING_DATASOURCE_USERNAME: rhythmo_user
@@ -45,11 +56,16 @@ services:
 
   cli:
     build: ./cli
-    container_name: rhythmo_cli
+    profiles: ["cli"]
     depends_on:
       - web
     environment:
       API_URL: http://web:8080
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: rhythmo_user
+      DB_PASSWORD: password
+      DB_NAME: rhythmo_db
 
 # Define named volumes that can be shared across multiple services
 volumes:

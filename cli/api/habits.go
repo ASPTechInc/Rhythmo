@@ -1,7 +1,9 @@
 // Rhythmo — Build better habits with rhythm
-// https://github.com/Sherida101/Rhythmo
+// https://github.com/ASPTechInc/Rhythmo
 //
 // See LICENSE for copyright details.
+
+// Package api calls the Rhythmo REST API.
 package api
 
 import (
@@ -10,237 +12,101 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
+	"net/url"
+	"strings"
+	"time"
 
-	"github.com/Sherida101/Rhythmo/cli/db"
-	habitmodel "github.com/Sherida101/Rhythmo/cli/model"
-	"github.com/joho/godotenv"
+	"github.com/ASPTechInc/Rhythmo/cli/model"
 )
 
-// FetchHabits fetches habits from the API.
-// It takes an optional apiURL parameter. If not provided, it will use the API_URL from the .env file.
-func FetchHabits(apiURL string) ([]habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
+var client = &http.Client{Timeout: 15 * time.Second}
 
-	// If no API URL is set, try to get it from .env
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-	}
-
-	if apiURL == "" {
-		// Fallback to DB
-		fmt.Println("No API URL found. Fetching habits from the database.")
-		return db.GetHabits()
-	}
-
-	// Otherwise, fetch from the API
-	resp, err := http.Get(apiURL + "/api/habits")
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch from API: %w", err)
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-	var habits []habitmodel.Habit
-	err = json.Unmarshal(body, &habits)
-	return habits, err
+// Client manages habits through the web application at BaseURL, e.g. http://localhost:8080.
+type Client struct {
+	BaseURL string
 }
 
-// FetchHabit fetches a single habit by ID from the API.
-func FetchHabit(apiURL string, id int) (habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
-
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return habitmodel.Habit{}, fmt.Errorf("API URL not provided and missing in .env")
+// request sends in as JSON (unless nil) and decodes the answer into out (unless nil).
+func (c Client) request(method, path string, in, out any) error {
+	var body io.Reader
+	if in != nil {
+		data, err := json.Marshal(in)
+		if err != nil {
+			return err
 		}
+		body = bytes.NewReader(data)
 	}
 
-	resp, err := http.Get(fmt.Sprintf("%s/api/habits/%d", apiURL, id))
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-	var habit habitmodel.Habit
-	err = json.Unmarshal(body, &habit)
-	return habit, err
-}
-
-// CreateHabit creates a new habit using the API.
-func CreateHabit(apiURL string, habit habitmodel.Habit) (habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
-
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return habitmodel.Habit{}, fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
-
-	body, err := json.Marshal(habit)
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-
-	resp, err := http.Post(apiURL+"/api/habits", "application/json", bytes.NewBuffer(body))
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-	defer resp.Body.Close()
-
-	body, _ = io.ReadAll(resp.Body)
-	var newHabit habitmodel.Habit
-	err = json.Unmarshal(body, &newHabit)
-	return newHabit, err
-}
-
-// UpdateHabit updates an existing habit using the API.
-func UpdateHabit(apiURL string, id int, habit habitmodel.Habit) (habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
-
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return habitmodel.Habit{}, fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
-
-	body, err := json.Marshal(habit)
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, fmt.Sprintf("%s/api/habits/%d", apiURL, id), bytes.NewBuffer(body))
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-	defer resp.Body.Close()
-
-	body, _ = io.ReadAll(resp.Body)
-	var updatedHabit habitmodel.Habit
-	err = json.Unmarshal(body, &updatedHabit)
-	return updatedHabit, err
-}
-
-// DeleteHabit deletes a habit using the API.
-func DeleteHabit(apiURL string, id int) error {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
-
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, fmt.Sprintf("%s/api/habits/%d", apiURL, id), nil)
+	req, err := http.NewRequest(method, strings.TrimRight(c.BaseURL, "/")+"/api/habits"+path, body)
 	if err != nil {
 		return err
 	}
+	if in != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 
-	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		return err
+		return fmt.Errorf("could not reach the web application (leave API_URL empty to use the database directly): %w", err)
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("failed to delete habit: %s", resp.Status)
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		// The web application explains what went wrong in 'detail'. Another server may not.
+		var problem struct {
+			Detail string `json:"detail"`
+		}
+		if json.NewDecoder(resp.Body).Decode(&problem) == nil && problem.Detail != "" {
+			return fmt.Errorf("%s", problem.Detail)
+		}
+		return fmt.Errorf("the web application answered %s", resp.Status)
+	}
+	if out == nil {
+		return nil
+	}
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return fmt.Errorf("could not read the web application's answer: %w", err)
 	}
 	return nil
 }
 
-// FetchHabitByName fetches a single habit by name from the API.
-func FetchHabitByName(apiURL string, name string) (habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
+// Habits returns all habits.
+func (c Client) Habits() ([]model.Habit, error) {
+	var habits []model.Habit
+	err := c.request(http.MethodGet, "", nil, &habits)
+	return habits, err
+}
 
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return habitmodel.Habit{}, fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
+// Add creates a habit and returns it with its ID.
+func (c Client) Add(habit model.Habit) (model.Habit, error) {
+	var created model.Habit
+	err := c.request(http.MethodPost, "", habit, &created)
+	return created, err
+}
 
-	resp, err := http.Get(fmt.Sprintf("%s/api/habits/name/%s", apiURL, name))
-	if err != nil {
-		return habitmodel.Habit{}, err
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-	var habit habitmodel.Habit
-	err = json.Unmarshal(body, &habit)
+// Update changes the given fields, named as in the API and returns the habit.
+func (c Client) Update(id int, changes map[string]string) (model.Habit, error) {
+	var habit model.Habit
+	err := c.request(http.MethodPut, fmt.Sprintf("/%d", id), changes, &habit)
 	return habit, err
 }
 
-// FetchHabitByCategory fetches a single habit by category from the API.
-func FetchHabitByCategory(apiURL string, category string) ([]habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
-
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return nil, fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
-
-	resp, err := http.Get(fmt.Sprintf("%s/api/habits/category/%s", apiURL, category))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-	var habits []habitmodel.Habit
-	err = json.Unmarshal(body, &habits)
-	return habits, err
+// Import adds the habits in a backup, skipping names that already exist.
+func (c Client) Import(backup model.Backup) (model.ImportResult, error) {
+	var result model.ImportResult
+	err := c.request(http.MethodPost, "/import", backup, &result)
+	return result, err
 }
 
-// FetchHabitByStatus fetches a single habit by status from the API.
-func FetchHabitByStatus(apiURL string, status string) ([]habitmodel.Habit, error) {
-	// Load .env file if not already loaded
-	_ = godotenv.Load()
+// MarkDone records that a habit was done on a date.
+func (c Client) MarkDone(id int, date time.Time) (model.Habit, error) {
+	var habit model.Habit
+	query := url.Values{"date": {date.Format(time.DateOnly)}}
+	err := c.request(http.MethodPut, fmt.Sprintf("/%d/done?%s", id, query.Encode()), nil, &habit)
+	return habit, err
+}
 
-	// Fallback to .env API_URL if not provided
-	if apiURL == "" {
-		apiURL = os.Getenv("API_URL")
-		if apiURL == "" {
-			return nil, fmt.Errorf("API URL not provided and missing in .env")
-		}
-	}
-
-	resp, err := http.Get(fmt.Sprintf("%s/api/habits/status/%s", apiURL, status))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-	var habits []habitmodel.Habit
-	err = json.Unmarshal(body, &habits)
-	return habits, err
+// Delete removes a habit.
+func (c Client) Delete(id int) error {
+	return c.request(http.MethodDelete, fmt.Sprintf("/%d", id), nil, nil)
 }

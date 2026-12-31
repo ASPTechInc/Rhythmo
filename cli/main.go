@@ -1,33 +1,20 @@
-// Rhythmo — Build better habits with rhythmo
-// https://github.com/Sherida101/Rhythmo
+// Rhythmo — Build better habits with rhythm
+// https://github.com/ASPTechInc/Rhythmo
 //
 // See LICENSE for copyright details.
+
 package main
 
 import (
-	"context"
-	"fmt"
-	"log"
+	"os"
 
-	"github.com/Sherida101/Rhythmo/cli/cmd"
-	"github.com/Sherida101/Rhythmo/cli/config"
-	"github.com/Sherida101/Rhythmo/cli/db"
+	"github.com/ASPTechInc/Rhythmo/cli/cmd"
+	"github.com/ASPTechInc/Rhythmo/cli/config"
 )
 
 func main() {
-	config.LoadEnv()
-	cmd.Execute()
-
-	// Establish a connection to the database
-	conn := db.Connect()
-	defer conn.Close(context.Background())
-
-	// Example query
-	var greeting string
-	err := conn.QueryRow(context.Background(), "SELECT 'Hello, world!'").Scan(&greeting)
-	if err != nil {
-		log.Fatalf("QueryRow failed: %v\n", err)
+	config.LoadEnv() // Before the commands, which read API_URL and DB_*
+	if err := cmd.Execute(); err != nil {
+		os.Exit(1) // Cobra has already printed the error
 	}
-
-	fmt.Println(greeting)
 }

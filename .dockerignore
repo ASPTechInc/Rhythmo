@@ -1,0 +1,7 @@
+# Only the web application is copied into the root image
+*
+!web/pom.xml
+!web/src
+!CHANGELOG.md
+!PRIVACY_POLICY.md
+!LICENSE

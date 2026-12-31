@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/ASPTechInc/Rhythmo/discussions
+    about: Ask for help or discuss an idea before opening an issue.
+  - name: Security problems
+    url: https://github.com/ASPTechInc/Rhythmo/blob/main/SECURITY.md
+    about: Please report these privately. This page explains how.

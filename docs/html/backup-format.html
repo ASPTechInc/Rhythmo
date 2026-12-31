@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>Backup Format | Rhythmo Documentation</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px; max-width: 800px; }
+    code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
+    pre code { display: block; padding: 10px; overflow-x: auto; }
+    h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+<h1 id="backup-format">Backup format</h1>
+<p>Rhythmo exports habits as a JSON file, so that you can move them
+between the website, the web application and the CLI or use them in
+other programs. No account is needed to read it. The file is <a
+href="#encryption">encrypted</a> unless you export it without a
+password. Inside, it looks like this:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;app&quot;</span><span class="fu">:</span> <span class="st">&quot;rhythmo&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;exportedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-31T10:00:00Z&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;habits&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Read a book&quot;</span><span class="fu">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Two chapters&quot;</span><span class="fu">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="st">&quot;Learning&quot;</span><span class="fu">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;priority&quot;</span><span class="fu">:</span> <span class="st">&quot;High&quot;</span><span class="fu">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;active&quot;</span><span class="fu">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;frequency&quot;</span><span class="fu">:</span> <span class="st">&quot;weekly&quot;</span><span class="fu">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;reminder&quot;</span><span class="fu">:</span> <span class="st">&quot;20:00:00&quot;</span><span class="fu">,</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;startDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-09-20&quot;</span><span class="fu">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;endDate&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lastDone&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-30&quot;</span><span class="fu">,</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;streak&quot;</span><span class="fu">:</span> <span class="dv">3</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>version</code> and <code>habits</code> are required.
+<code>version</code> changes only if older versions of Rhythmo could not
+read the file.</li>
+<li>Each habit needs only a <code>name</code>. The other fields are
+described in the <a href="api.html">API documentation</a>.</li>
+<li>Other fields, such as <code>id</code> and <code>done</code>, may be
+present and are ignored.</li>
+</ul>
+<h2 id="encryption">Encryption</h2>
+<p>An encrypted file holds the JSON above in <code>data</code>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;app&quot;</span><span class="fu">:</span> <span class="st">&quot;rhythmo&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;encryption&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;cipher&quot;</span><span class="fu">:</span> <span class="st">&quot;AES-256-GCM&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;kdf&quot;</span><span class="fu">:</span> <span class="st">&quot;PBKDF2-SHA256&quot;</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;iterations&quot;</span><span class="fu">:</span> <span class="dv">600000</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;salt&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;16 random bytes&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;iv&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;12 random bytes&gt;&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;data&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;encrypted backup, followed by the 16-byte GCM tag&gt;&quot;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>salt</code>, <code>iv</code> and <code>data</code> are written
+in Base64. Every file has a new <code>salt</code> and
+<code>iv</code>.</li>
+<li>The key is made from the password with PBKDF2, HMAC-SHA-256 and the
+given number of <code>iterations</code>. The password is UTF-8 text in
+Unicode form NFC.</li>
+<li>There is no additional authenticated data.</li>
+<li>The password is not saved anywhere, so a forgotten password cannot
+be reset.</li>
+<li>Browsers only allow encryption over HTTPS and on
+<code>localhost</code>. When you open your web application from a phone
+at an address such as <code>http://192.168.1.20:8080</code>, only files
+without encryption work.</li>
+</ul>
+<p><code>cli/model/encryption.go</code> and
+<code>backup-crypto.js</code> implement this.</p>
+<h2 id="importing">Importing</h2>
+<ul>
+<li>Habits whose name you already have are skipped, ignoring upper and
+lower case. Nothing is overwritten, so importing the same file twice is
+safe.</li>
+<li>If one habit is not valid, nothing is imported.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>Export</th>
+<th>Import</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Website/web application</td>
+<td><strong>Export</strong> button</td>
+<td><strong>Import</strong> button</td>
+</tr>
+<tr>
+<td>CLI</td>
+<td><code>rhythmo-cli export habits.json</code></td>
+<td><code>rhythmo-cli import habits.json</code></td>
+</tr>
+<tr>
+<td>REST API</td>
+<td>The habits from <strong>GET</strong> <code>/api/habits</code></td>
+<td><strong>POST</strong> a file without encryption to
+<code>/api/habits/import</code></td>
+</tr>
+</tbody>
+</table>
+<p>Habits can be personal, so take care where you keep a file that is
+not encrypted.</p>
+</body></html>

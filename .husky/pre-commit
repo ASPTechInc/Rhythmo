@@ -1,0 +1,16 @@
+# Quick checks on staged files. Skip in an emergency with: git commit --no-verify
+set -e
+
+# Whitespace errors and conflict markers (two trailing spaces are valid in Markdown)
+git diff --cached --check -- . ':!*.md'
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$staged" | grep -qE '^cli/.*\.go$|^cli/go\.(mod|sum)$'; then
+  make lint
+fi
+
+if echo "$staged" | grep -qE '^web/(src/|pom\.xml)'; then
+  echo "Compiling Spring Boot web application..."
+  (cd web && ./mvnw -B -ntp -q test-compile)
+fi

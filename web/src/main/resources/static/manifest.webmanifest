@@ -1,0 +1,13 @@
+{
+  "name": "Rhythmo",
+  "short_name": "Rhythmo",
+  "description": "Track your habits and keep your streaks.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f6f8f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

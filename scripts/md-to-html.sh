@@ -21,17 +21,18 @@
 # All .md files in folder
 # ./scripts/md-to-html.sh docs/md docs/html
 
-echo "💡 Running Markdown to HTML converter using pandoc..."
+echo "Running Markdown to HTML converter using pandoc..."
 
 set -e
 
+REPO_URL="https://github.com/ASPTechInc/Rhythmo"
 INPUT="$1"
 OUTPUT="$2"
 
 # Determine web page title
 get_title_from_filename() {
   local filename=$(basename "$1" .md)
-  local title=$(echo "$filename" | sed 's/-/ /g' | awk '{ for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) tolower(substr($i,2)); print }')
+  local title=$(echo "$filename" | sed 's/[-_]/ /g' | awk '{ for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) tolower(substr($i,2)); print }')
   echo "$title"
 }
 
@@ -47,6 +48,8 @@ HTML_HEAD="<!DOCTYPE html>
     code { background: #f5f5f5; padding: 2px 4px; border-radius: 3px; }
     pre code { display: block; padding: 10px; overflow-x: auto; }
     h1, h2, h3 { color: #333; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; }
   </style>
 </head>
 <body>"
@@ -55,7 +58,7 @@ HTML_FOOT="</body></html>"
 
 # Ensure pandoc is available
 if ! command -v pandoc &> /dev/null; then
-  echo "❌ Error: 'pandoc' not found in PATH."
+  echo "Error: 'pandoc' not found in PATH."
   exit 1
 fi
 
@@ -73,11 +76,15 @@ convert_md_to_html() {
 #   local HTML_FOOT="</body></html>"
 
   if [[ ! -f "$md_file" ]]; then
-    echo "❌ Markdown file not found: $md_file"
+    echo "Markdown file not found: $md_file"
     return
   fi
 
-  body=$(pandoc "$md_file")
+  # Reads the file as GitHub does. Links to other guides open their HTML version and links to the
+  # rest of the project open on GitHub.
+  body=$(pandoc --from=gfm --to=html "$md_file" | sed -E \
+    -e "s#href=\"(\.\./\.\.)?/#href=\"$REPO_URL/blob/main/#g" \
+    -e 's#href="([A-Za-z_-]+)\.md(\#[^"]*)?"#href="\1.html\2"#g')
 
   {
     echo "$HTML_HEAD"
@@ -85,7 +92,7 @@ convert_md_to_html() {
     echo "$HTML_FOOT"
   } > "$html_file"
 
-  echo "✅ Converted $md_file → $html_file"
+  echo "Converted $md_file → $html_file"
 }
 
 # Logic for handling file or directory input
@@ -101,7 +108,7 @@ if [[ -f "$INPUT" && "$INPUT" == *.md ]]; then
 
 elif [[ -d "$INPUT" ]]; then
   if [[ -z "$OUTPUT" ]]; then
-    echo "❌ Please specify an output directory for folder input."
+    echo "Please specify an output directory for folder input."
     exit 1
   fi
   mkdir -p "$OUTPUT"
@@ -112,10 +119,10 @@ elif [[ -d "$INPUT" ]]; then
   done
 
 else
-  echo "❌ Invalid input path: $INPUT"
-  echo "👉 Please make sure the file exists and ends with .md, or that it's a valid folder."
+  echo "Invalid input path: $INPUT"
+  echo "Please make sure the file exists and ends with .md or that it's a valid folder."
   exit 1
 fi
 
-echo "🎉 All conversions have completed successfully!
+echo "All conversions have completed successfully!
 The HTML files are located in $OUTPUT."

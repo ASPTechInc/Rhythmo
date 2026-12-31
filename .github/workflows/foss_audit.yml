@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2026-2027 ASPTechnologies Incorporation
+# SPDX-License-Identifier: MIT
+
+# Checks that every dependency Rhythmo ships has a free and open-source licence
+# and that the repository follows the REUSE specification. Also looks for known vulnerabilities.
+name: FOSS compliance audit
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    # Weekly, to catch changes in upstream dependencies
+    - cron: "0 0 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Licences
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Check dependency licences
+        run: ./scripts/foss_audit.sh
+
+      - name: Check REUSE licensing compliance
+        run: pipx run reuse lint
+
+  vulnerabilities:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Check the CLI and the Go version that builds it
+        run: make vulnerabilities

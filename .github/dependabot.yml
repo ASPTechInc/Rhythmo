@@ -1,0 +1,70 @@
+# Dependabot configuration for the Go CLI, Spring Boot web application, Docker images,
+# Git hooks and GitHub Actions.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # Go CLI
+  - package-ecosystem: "gomod"
+    directory: "/cli"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "go"]
+    groups:
+      go:
+        patterns: ["*"]
+
+  # Spring Boot web application (Maven is the main build)
+  - package-ecosystem: "maven"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "java"]
+
+  # Spring Boot web application (Gradle, kept in step with Maven)
+  - package-ecosystem: "gradle"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "java"]
+
+  # Docker base images
+  - package-ecosystem: "docker"
+    directories: ["/", "/cli"]
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "docker"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "docker"]
+    ignore:
+      # A new major version cannot read the old database files. See docs/md/DEVELOPER_NOTES.md
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+
+  # Git hooks (husky)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "github-actions"]
+    groups:
+      actions:
+        patterns: ["*"]

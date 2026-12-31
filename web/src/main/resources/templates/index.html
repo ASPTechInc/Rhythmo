@@ -1,0 +1,124 @@
+<!-- src/main/resources/templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <!-- The browser only runs and loads files that come with Rhythmo -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <title>Rhythmo</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0f766e">
+    <link rel="stylesheet" href="app.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <header>
+        <img src="icon.svg" alt="" width="36" height="36">
+        <h1>Rhythmo</h1>
+        <button id="open-settings" type="button">Settings</button>
+        <button id="add" class="primary" type="button">Add habit</button>
+    </header>
+
+    <main>
+        <p id="message" role="status" hidden></p>
+        <ul id="habits"></ul>
+    </main>
+
+    <dialog id="editor" aria-labelledby="editor-title">
+        <form id="form" method="dialog">
+            <h2 id="editor-title">Add habit</h2>
+            <label>Name <input name="name" required maxlength="100"></label>
+            <label>Description <input name="description"></label>
+            <label>Category <input name="category" maxlength="100"></label>
+            <label>Frequency
+                <select name="frequency">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </label>
+            <label>Priority
+                <select name="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </label>
+            <p id="form-error" role="alert" hidden></p>
+            <div class="actions">
+                <button id="cancel" type="button">Cancel</button>
+                <button class="primary" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <section id="appearance">
+            <h3>Appearance</h3>
+            <label>Theme
+                <select id="theme">
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </label>
+        </section>
+        <section>
+            <h3>Backup</h3>
+            <p>Save your habits to a file or add habits from a file you saved before.</p>
+            <div class="actions">
+                <button id="export" type="button">Export</button>
+                <button id="import" type="button">Import</button>
+                <input id="import-file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
+            </div>
+            <p id="backup-message" role="status" hidden></p>
+        </section>
+        <section>
+            <h3>About</h3>
+            <p>Rhythmo is free and open-source software. <span id="version"></span></p>
+            <div class="actions">
+                <button id="whats-new" type="button">What's new</button>
+                <button id="privacy" type="button">Privacy policy</button>
+                <button id="licence" type="button">Licence</button>
+            </div>
+            <p class="links">
+                <a href="https://github.com/ASPTechInc/Rhythmo" target="_blank" rel="noopener noreferrer">Source code</a>
+                <a href="https://github.com/ASPTechInc/Rhythmo/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem</a>
+            </p>
+        </section>
+        <div class="actions end"><button id="close-settings" class="primary" type="button">Close</button></div>
+    </dialog>
+
+    <dialog id="password-dialog" aria-labelledby="password-title">
+        <form id="password-form" method="dialog">
+            <h2 id="password-title"></h2>
+            <p id="password-help"></p>
+            <label>Password <input name="password" type="password" required></label>
+            <label>Repeat the password <input name="repeated" type="password" autocomplete="new-password" required></label>
+            <p id="password-error" role="alert" hidden></p>
+            <div class="actions">
+                <button id="cancel-password" type="button">Cancel</button>
+                <button id="without-password" type="button">Export without a password</button>
+                <button id="use-password" class="primary" type="submit">Export</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="reader" aria-labelledby="reader-title">
+        <h2 id="reader-title"></h2>
+        <div id="reader-content"></div>
+        <div class="actions end"><button id="close-reader" class="primary" type="button">Close</button></div>
+    </dialog>
+
+    <noscript>Rhythmo needs JavaScript to show your habits.</noscript>
+    <script src="backup-crypto.js"></script>
+    <script src="app.js"></script>
+    <script src="markdown.js"></script>
+    <script src="settings.js"></script>
+    <script src="updates.js" th:if="${updates}"></script>
+</body>
+</html>

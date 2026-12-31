@@ -1,3 +1,5 @@
+#!/bin/bash
+
 # To run this script, use the command:
 # ./scripts/scaffold.sh [go|java|md] [optional: filename]
 
@@ -16,10 +18,9 @@
 #   ./scripts/scaffold.sh go path/to/file.go
 #   ./scripts/scaffold.sh java path/to/file.java
 #   ./scripts/scaffold.sh md path/to/file.md
-#!/bin/bash
 
 # === CONFIG ===
-REPO_URL="https://github.com/Sherida101/Rhythmo"
+REPO_URL="https://github.com/ASPTechInc/Rhythmo"
 
 # === HEADER GENERATORS ===
 
@@ -48,9 +49,9 @@ md_header() {
 cat <<EOF
 # Rhythmo — Build better habits with rhythm
 
-📦 **File:** [$FILENAME]($REPO_URL/$FILE_DIRNAME/$FILENAME)
+**File:** [$FILENAME]($REPO_URL/$FILE_DIRNAME/$FILENAME)
 
-🔗 Repo: [$REPO_URL]($REPO_URL)
+Repo: [$REPO_URL]($REPO_URL)
 
 ---
 EOF
@@ -76,7 +77,7 @@ apply_header() {
   esac
 
   if grep -q "$current_header" "$file"; then
-    echo "✔️  Header already exists in $file"
+    echo "Header already exists in $file"
   else
     case "$extension" in
       go)
@@ -94,7 +95,7 @@ apply_header() {
         mv temp "$file"
         ;;
     esac
-    echo "✅ Header added to $file"
+    echo "Header added to $file"
   fi
 }
 
@@ -113,7 +114,7 @@ if [ -n "$FILE" ]; then
   apply_header "$FILE" "$TYPE"
 else
   # All matching files
-  echo "🔍 Scanning for *.$TYPE files..."
+  echo "Scanning for *.$TYPE files..."
   find . -type f -name "*.$TYPE" | while read -r file; do
     apply_header "$file" "$TYPE"
   done
