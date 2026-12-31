@@ -2,7 +2,7 @@
 # docker build -t rhythmo-web .
 
 # Stage 1: Build the application
-FROM maven:3.10-eclipse-temurin-25-alpine AS build
+FROM maven:3-eclipse-temurin-27-alpine AS build
 WORKDIR /app
 COPY web/pom.xml .
 RUN mvn -B -ntp dependency:go-offline
